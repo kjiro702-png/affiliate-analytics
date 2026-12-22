@@ -1,1 +1,295 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Affiliate Analytics</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#f4f7fb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:23px 18px 18px;background:#172338;border-bottom:1px solid #2b3a52}
+.brand{font-size:12px;color:#8da6c8;letter-spacing:2px}
+h1{font-size:23px;margin:7px 0}
+.sub{font-size:12px;color:#9aabc2}
+main{padding:18px;max-width:850px;margin:auto}
+h2{font-size:16px;margin:25px 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.card{background:#1b2940;border:1px solid #2c3c55;border-radius:14px;padding:15px;min-width:0}
+.metric-label{font-size:12px;color:#a7b7cd}
+.metric{font-size:23px;font-weight:700;margin-top:9px;overflow-wrap:anywhere}
+.unit{font-size:11px;color:#8da6c8;margin-top:4px}
+.panel{background:#1b2940;border:1px solid #2c3c55;border-radius:14px;padding:16px;margin-bottom:12px}
+button,.file-button{display:inline-block;border:0;border-radius:10px;background:#3979e8;color:white;padding:12px 16px;font-size:14px;font-weight:600;cursor:pointer}
+button.secondary{background:#30425d}
+input[type=file]{display:none}
+.file-button{margin-top:10px}
+.note{font-size:12px;line-height:1.7;color:#a9bad0}
+.status{font-size:13px;color:#9db4d4;margin-top:12px;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:450px}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #34435a}
+th{color:#a9bad0;font-weight:500}
+.table-wrap{overflow-x:auto}
+.empty{color:#a9bad0;font-size:13px;line-height:1.8;padding:12px 0}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#263d5c;color:#a9c9ff;font-size:11px}
+footer{text-align:center;color:#71849e;font-size:11px;padding:25px}
+.warning{color:#f4c77b}
+.good{color:#83d9b0}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ANALYTICS PLATFORM</div>
+  <h1>Affiliate Analytics</h1>
+  <div class="sub">楽天アフィリエイト分析ダッシュボード</div>
+</header>
+
+<main>
+  <div class="panel">
+    <span class="tag">Dashboard / ホーム</span>
+    <h2 style="margin-top:12px">データを読み込もう</h2>
+    <div class="note">
+      楽天アフィリエイトのレポートCSVを読み込むと、成果を自動集計します。<br>
+      CSVはこのブラウザ内で処理します。外部サーバーには送信しません。
+    </div>
+    <label class="file-button" for="csvFile">CSVファイルを選択</label>
+    <input type="file" id="csvFile" accept=".csv,text/csv">
+    <div id="status" class="status">まだデータは読み込まれていません。</div>
+    <div style="margin-top:14px">
+      <button class="secondary" id="clearBtn">保存データを削除</button>
+    </div>
+  </div>
+
+  <h2>Overview / 成果概要</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="metric-label">売上金額</div>
+      <div class="metric" id="sales">—</div>
+      <div class="unit">円</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">成果報酬</div>
+      <div class="metric" id="reward">—</div>
+      <div class="unit">円</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">クリック数</div>
+      <div class="metric" id="clicks">—</div>
+      <div class="unit">クリック</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">IMP / 表示回数</div>
+      <div class="metric" id="impressions">未取得</div>
+      <div class="unit">データがある場合のみ表示</div>
+    </div>
+  </div>
+
+  <h2>Analytics / 詳細分析</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="metric-label">注文数</div>
+      <div class="metric" id="orders">—</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">クリック注文率</div>
+      <div class="metric" id="orderRate">—</div>
+      <div class="unit">注文数 ÷ クリック数</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">クリック単価</div>
+      <div class="metric" id="perClick">—</div>
+      <div class="unit">報酬 ÷ クリック数</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">平均注文額</div>
+      <div class="metric" id="averageOrder">—</div>
+      <div class="unit">売上 ÷ 注文数</div>
+    </div>
+  </div>
+
+  <h2>Products / 商品分析</h2>
+  <div class="panel">
+    <div id="productArea" class="empty">CSVを読み込むと商品別の成果が表示されます。</div>
+  </div>
+
+  <h2>AI Advice / 改善アドバイス</h2>
+  <div class="panel">
+    <div id="advice" class="empty">
+      データを読み込むと、数値に基づいた改善ポイントを表示します。
+    </div>
+    <div class="note">※外部AIではなく、統計とルールに基づく分析です。</div>
+  </div>
+
+  <h2>Data / データ管理</h2>
+  <div class="panel">
+    <div class="note">
+      <div>読み込みデータ：<strong id="rowCount">0件</strong></div>
+      <div>保存先：このブラウザの端末内ストレージ</div>
+      <div class="warning">ブラウザのデータ消去などで消える場合があります。元のCSVは別途保管してください。</div>
+    </div>
+  </div>
+</main>
+
+<footer>Affiliate Analytics v1.0</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let records = [];
+
+function numberValue(value){
+  if(value===undefined || value===null || value==="") return null;
+  const n=Number(String(value).replace(/[¥￥,\s円]/g,""));
+  return Number.isFinite(n)?n:null;
+}
+
+function parseCSV(text){
+  const rows=[];
+  let row=[],cell="",quoted=false;
+  text=text.replace(/^\uFEFF/,"");
+  for(let i=0;i<text.length;i++){
+    const c=text[i],next=text[i+1];
+    if(c==='"' && quoted && next==='"'){cell+='"';i++}
+    else if(c==='"'){quoted=!quoted}
+    else if(c==="," && !quoted){row.push(cell);cell=""}
+    else if((c==="\n" || c==="\r") && !quoted){
+      if(c==="\r" && next==="\n")i++;
+      row.push(cell);
+      if(row.some(v=>v.trim()!==""))rows.push(row);
+      row=[];cell="";
+    }else{cell+=c}
+  }
+  row.push(cell);
+  if(row.some(v=>v.trim()!==""))rows.push(row);
+  if(rows.length<2)return [];
+  const headers=rows.shift().map(v=>v.trim());
+  return rows.map(r=>{
+    const obj={};
+    headers.forEach((h,i)=>obj[h]=(r[i]||"").trim());
+    return obj;
+  });
+}
+
+function findValue(obj,keys){
+  const entries=Object.entries(obj);
+  for(const key of keys){
+    const found=entries.find(([h])=>h.toLowerCase().replace(/\s/g,"").includes(key.toLowerCase().replace(/\s/g,"")));
+    if(found)return found[1];
+  }
+  return null;
+}
+
+function normalize(row){
+  return {
+    product:findValue(row,["商品名","商品","product","item"])||"商品名未取得",
+    date:findValue(row,["日付","年月日","date"])||"",
+    clicks:numberValue(findValue(row,["クリック数","クリック","clicks","click"])) ,
+    orders:numberValue(findValue(row,["注文数","注文件数","orders","order"])) ,
+    sales:numberValue(findValue(row,["売上金額","売上","sales","amount"])) ,
+    reward:numberValue(findValue(row,["成果報酬","報酬","確定報酬","reward","commission"])) ,
+    impressions:numberValue(findValue(row,["インプレッション","表示回数","imp","impressions"]))
+  };
+}
+
+function yen(n){
+  return n===null?"未取得":Math.round(n).toLocaleString("ja-JP");
+}
+function sum(key){
+  const vals=records.map(r=>r[key]).filter(v=>v!==null);
+  return vals.length?vals.reduce((a,b)=>a+b,0):null;
+}
+function show(id,value){
+  $(id).textContent=value;
+}
+
+function render(){
+  const sales=sum("sales"),reward=sum("reward"),clicks=sum("clicks"),
+        orders=sum("orders"),impressions=sum("impressions");
+
+  show("sales",yen(sales));
+  show("reward",yen(reward));
+  show("clicks",yen(clicks));
+  show("impressions",yen(impressions));
+  show("orders",yen(orders));
+
+  show("orderRate",clicks>0 && orders!==null?(orders/clicks*100).toFixed(2)+"%":"未取得");
+  show("perClick",clicks>0 && reward!==null?yen(reward/clicks)+"円":"未取得");
+  show("averageOrder",orders>0 && sales!==null?yen(sales/orders)+"円":"未取得");
+  show("rowCount",records.length+"件");
+
+  const products={};
+  records.forEach(r=>{
+    if(!products[r.product])products[r.product]={clicks:0,reward:0,orders:0};
+    if(r.clicks!==null)products[r.product].clicks+=r.clicks;
+    if(r.reward!==null)products[r.product].reward+=r.reward;
+    if(r.orders!==null)products[r.product].orders+=r.orders;
+  });
+
+  const list=Object.entries(products).sort((a,b)=>b[1].reward-a[1].reward);
+  if(!list.length){
+    $("productArea").textContent="商品データがありません。";
+  }else{
+    $("productArea").innerHTML='<div class="table-wrap"><table><thead><tr><th>商品名</th><th>クリック</th><th>注文</th><th>報酬</th></tr></thead><tbody>'+
+      list.map(([name,v])=>'<tr><td>'+escapeHTML(name)+'</td><td>'+v.clicks.toLocaleString()+'</td><td>'+v.orders.toLocaleString()+'</td><td>'+v.reward.toLocaleString()+'円</td></tr>').join("")+
+      '</tbody></table></div>';
+  }
+
+  const tips=[];
+  if(clicks===null)tips.push("クリック数が取得できていません。クリック数を含むレポートを確認しましょう。");
+  else if(clicks===0)tips.push("クリックがまだありません。投稿内容や商品選び、見てもらう機会を見直しましょう。");
+  else tips.push("クリック数は"+clicks.toLocaleString()+"件です。商品別のクリック数を比較して、反応のある商品を確認しましょう。");
+
+  if(impressions===null)tips.push("IMPは未取得です。表示回数を含む別のデータが必要です。クリック数からIMPを推定することはしていません。");
+  if(orders!==null && clicks>0){
+    const rate=orders/clicks*100;
+    tips.push("クリック注文率は"+rate.toFixed(2)+"%です。商品ページとの相性や紹介文を見直す参考にしましょう。");
+  }
+  if(reward!==null && clicks>0)tips.push("クリックあたりの報酬は"+(reward/clicks).toFixed(2)+"円です。報酬だけでなくクリック数や注文数も合わせて比較しましょう。");
+
+  $("advice").innerHTML=tips.map(t=>"<p>"+escapeHTML(t)+"</p>").join("");
+}
+
+function escapeHTML(s){
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+$("csvFile").addEventListener("change",async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  try{
+    const text=await file.text();
+    const parsed=parseCSV(text);
+    if(!parsed.length)throw new Error("CSVのデータ行が見つかりません");
+    records=parsed.map(normalize);
+    localStorage.setItem("affiliateAnalyticsData",JSON.stringify(records));
+    render();
+    $("status").textContent=file.name+" を読み込みました。";
+  }catch(err){
+    $("status").textContent="読み込みエラー："+err.message;
+  }
+  e.target.value="";
+});
+
+$("clearBtn").addEventListener("click",()=>{
+  if(confirm("保存した分析データを削除しますか？")){
+    records=[];
+    localStorage.removeItem("affiliateAnalyticsData");
+    render();
+    $("status").textContent="保存データを削除しました。";
+  }
+});
+
+try{
+  const saved=localStorage.getItem("affiliateAnalyticsData");
+  if(saved){
+    records=JSON.parse(saved);
+    render();
+    $("status").textContent="前回保存したデータを読み込みました。";
+  }
+}catch(e){
+  $("status").textContent="保存データを読み込めませんでした。";
+}
+</script>
+</body>
+</html>
