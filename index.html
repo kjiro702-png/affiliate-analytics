@@ -5,254 +5,206 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
-<title>アフィリエイト分析ダッシュボード</title>
+<title>楽天アフィリエイト分析</title>
 <style>
-:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#e8edf5;background:#101827}
 *{box-sizing:border-box}
-body{margin:0;padding:20px;max-width:1100px;margin:auto}
-header{padding:22px 0}
-h1{font-size:25px;margin:0 0 8px}
-.sub,.muted{color:#9aa9bd;font-size:13px}
-.panel{background:#1b2738;border:1px solid #304057;border-radius:15px;padding:18px;margin:14px 0}
-h2{font-size:18px;margin:0 0 14px}
+body{margin:auto;padding:16px;max-width:1100px;background:#101827;color:#e8edf5;font-family:system-ui,sans-serif}
+header{padding:18px 0}
+h1{font-size:24px}
+h2{font-size:18px}
+.panel{background:#1b2738;border:1px solid #304057;border-radius:14px;padding:17px;margin:14px 0}
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.metric{background:#243349;padding:15px;border-radius:12px;min-width:0}
-.metric small{display:block;color:#aebbd0;font-size:12px}
-.metric strong{display:block;font-size:22px;margin-top:8px;overflow-wrap:anywhere}
-button,.filebutton{background:#3978e8;color:white;border:0;border-radius:9px;padding:12px 17px;font-size:14px;font-weight:600;cursor:pointer;display:inline-block}
-button:disabled{opacity:.5;cursor:not-allowed}
+.metric{background:#243349;padding:14px;border-radius:10px}
+.metric small{display:block;color:#aebbd0}
+.metric strong{display:block;font-size:21px;margin-top:7px;overflow-wrap:anywhere}
+button,.filebutton{display:inline-block;background:#3978e8;color:white;border:0;border-radius:9px;padding:12px 16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
 input[type=file]{display:none}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:11px 8px;border-bottom:1px solid #34445b;text-align:left}
-th{color:#aebbd0}
+.muted,.notice{color:#aebbd0;font-size:13px;line-height:1.7}
 .tablewrap{overflow-x:auto}
-#status{white-space:pre-wrap;line-height:1.7}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:11px 8px;border-bottom:1px solid #34445b;text-align:left}
+th{color:#aebbd0}
 #analysis{white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere}
-.notice{font-size:12px;color:#aebbd0;line-height:1.7}
-.empty{color:#aebbd0;text-align:center;padding:22px}
-@media(max-width:650px){
- body{padding:14px}
- .metrics{grid-template-columns:repeat(2,1fr)}
- h1{font-size:21px}
- .metric strong{font-size:19px}
-}
+@media(max-width:650px){.metrics{grid-template-columns:repeat(2,1fr)}h1{font-size:21px}}
 </style>
 </head>
 <body>
 <header>
-<h1>📊 アフィリエイト分析</h1>
-<div class="sub">楽天アフィリエイト実績を集計・分析するダッシュボード</div>
+<h1>📊 楽天アフィリエイト分析</h1>
+<div class="muted">実績分析・ショップ分析・投稿ジャンル提案</div>
 </header>
 
 <section class="panel">
-<h2>① CSVデータを読み込む</h2>
+<h2>① CSV読み込み</h2>
 <label class="filebutton" for="csvFile">CSVファイルを選択</label>
 <input id="csvFile" type="file" accept=".csv,text/csv">
-<p id="fileName" class="muted">まだファイルが選択されていません。</p>
-<p id="status" class="notice">CSVを選択すると、実績を集計します。</p>
-<p class="notice">※データはこの画面内で処理します。AI分析を実行した場合のみ、集計データをCloudflare経由でGeminiに送信します。</p>
+<p id="fileName" class="muted">ファイル未選択</p>
+<p id="status" class="notice">楽天のCSVを選択してください。</p>
 </section>
 
 <section class="panel">
 <h2>② 全体実績</h2>
 <div class="metrics">
-<div class="metric"><small>売上</small><strong id="sales">—</strong></div>
-<div class="metric"><small>報酬</small><strong id="reward">—</strong></div>
+<div class="metric"><small>売上金額</small><strong id="sales">—</strong></div>
+<div class="metric"><small>成果報酬</small><strong id="reward">—</strong></div>
 <div class="metric"><small>クリック数</small><strong id="clicks">—</strong></div>
-<div class="metric"><small>注文数</small><strong id="orders">—</strong></div>
-<div class="metric"><small>表示回数</small><strong id="impressions">—</strong></div>
-<div class="metric"><small>クリック率</small><strong id="ctr">—</strong></div>
-<div class="metric"><small>注文率</small><strong id="cvr">—</strong></div>
-<div class="metric"><small>報酬率</small><strong id="rewardRate">—</strong></div>
+<div class="metric"><small>売上件数</small><strong id="orders">—</strong></div>
+<div class="metric"><small>クリック単価相当の報酬</small><strong id="rpc">—</strong></div>
+<div class="metric"><small>売上件数÷クリック数</small><strong id="cvr">—</strong></div>
 </div>
+<p class="notice">※売上件数÷クリック数は参考指標です。楽天の公式な注文率と定義が異なる場合があります。</p>
 </section>
 
 <section class="panel">
-<h2>③ 商品別実績</h2>
+<h2>③ ショップ別ランキング</h2>
 <div class="tablewrap">
 <table>
-<thead><tr><th>商品名</th><th>売上</th><th>報酬</th><th>クリック</th><th>注文</th></tr></thead>
-<tbody id="productRows"><tr><td colspan="5" class="empty">CSVを読み込んでください。</td></tr></tbody>
+<thead><tr><th>ショップ名</th><th>成果報酬</th><th>クリック数</th><th>売上件数</th><th>売上金額</th></tr></thead>
+<tbody id="shopRows"><tr><td colspan="5">CSVを読み込んでください。</td></tr></tbody>
 </table>
 </div>
 </section>
 
 <section class="panel">
-<h2>④ Gemini AI分析</h2>
-<p class="notice">集計した実績をもとに、良い結果の商品・改善候補・具体的な改善案を分析します。</p>
-<button id="analyzeButton" disabled>AI分析を実行する</button>
+<h2>④ Gemini AI分析・投稿ジャンル提案</h2>
+<p class="notice">ショップの反応をもとに、成果につながっている傾向や次に検討したい投稿ジャンルを提案します。</p>
+<button id="analyzeButton" disabled>AI分析を実行</button>
 <p id="aiStatus" class="notice"></p>
 <div id="analysis"></div>
 </section>
 
 <script>
-const WORKER_URL = "https://affiliate-analytics-api.kjiro702.workers.dev/";
-
-let allRows = [];
-let summary = null;
-
-const aliases = {
- product:["商品名","商品","商品タイトル","アイテム名","成果商品名"],
- genre:["ジャンル","カテゴリ","カテゴリー"],
- sales:["売上金額","売上","売上額","商品売上","売上合計"],
- reward:["報酬","成果報酬","報酬額","確定報酬","獲得報酬"],
- clicks:["クリック数","クリック","クリック件数"],
- impressions:["インプレッション","表示回数","表示数"],
- orders:["注文数","注文","注文件数","成果件数"]
-};
+const WORKER_URL="https://affiliate-analytics-api.kjiro702.workers.dev/";
+let summary=null;
 
 function parseCSV(text){
+ text=text.replace(/^\uFEFF/,"");
  const rows=[];
  let row=[],cell="",quoted=false;
- text=text.replace(/^\uFEFF/,"");
  for(let i=0;i<text.length;i++){
   const c=text[i],next=text[i+1];
-  if(c === '"'){
-   if(quoted && next === '"'){cell+='"';i++;}
+  if(c==='"'){
+   if(quoted&&next==='"'){cell+='"';i++;}
    else quoted=!quoted;
-  }else if(c === "," && !quoted){
+  }else if(c===","&&!quoted){
    row.push(cell);cell="";
-  }else if((c === "\n" || c === "\r") && !quoted){
-   if(c === "\r" && next === "\n")i++;
+  }else if((c==="\n"||c==="\r")&&!quoted){
+   if(c==="\r"&&next==="\n")i++;
    row.push(cell);cell="";
-   if(row.some(v=>v.trim()!==""))rows.push(row);
+   if(row.some(x=>x.trim()!==""))rows.push(row);
    row=[];
   }else cell+=c;
  }
  row.push(cell);
- if(row.some(v=>v.trim()!==""))rows.push(row);
+ if(row.some(x=>x.trim()!==""))rows.push(row);
  return rows;
 }
 
-function cleanNumber(value){
- if(value===undefined || value===null || value.trim()==="")return 0;
- const n=Number(value.replace(/[￥¥,\s円%]/g,""));
+function number(v){
+ if(!v)return 0;
+ const n=Number(String(v).replace(/[￥¥,\s円%]/g,""));
  return Number.isFinite(n)?n:0;
 }
-
-function findColumn(headers,key){
- const normalized=headers.map(h=>h.trim().replace(/\s/g,""));
- return normalized.findIndex(h=>aliases[key].some(a=>h===a.replace(/\s/g,"")));
-}
-
-function yen(value){
- return "¥"+Math.round(value).toLocaleString("ja-JP");
-}
-
-function setText(id,value){
- document.getElementById(id).textContent=value;
-}
-
-function showMetrics(totals,found){
- setText("sales",found.sales?yen(totals.sales):"未取得");
- setText("reward",found.reward?yen(totals.reward):"未取得");
- setText("clicks",found.clicks?totals.clicks.toLocaleString("ja-JP"):"未取得");
- setText("orders",found.orders?totals.orders.toLocaleString("ja-JP"):"未取得");
- setText("impressions",found.impressions?totals.impressions.toLocaleString("ja-JP"):"未取得");
- setText("ctr",found.clicks&&found.impressions&&totals.impressions?
-  (totals.clicks/totals.impressions*100).toFixed(2)+"%":"未取得");
- setText("cvr",found.orders&&found.clicks&&totals.clicks?
-  (totals.orders/totals.clicks*100).toFixed(2)+"%":"未取得");
- setText("rewardRate",found.reward&&found.sales&&totals.sales?
-  (totals.reward/totals.sales*100).toFixed(2)+"%":"未取得");
-}
-
-function renderProducts(products,found){
- const tbody=document.getElementById("productRows");
- tbody.replaceChildren();
- const list=Object.values(products).sort((a,b)=>b.reward-a.reward);
- if(!list.length){
-  const tr=document.createElement("tr"),td=document.createElement("td");
-  td.colSpan=5;td.className="empty";td.textContent="商品名の列が見つかりませんでした。";
-  tr.appendChild(td);tbody.appendChild(tr);return;
- }
- for(const p of list.slice(0,100)){
-  const tr=document.createElement("tr");
-  const values=[
-   p.name,
-   found.sales?yen(p.sales):"—",
-   found.reward?yen(p.reward):"—",
-   found.clicks?p.clicks.toLocaleString("ja-JP"):"—",
-   found.orders?p.orders.toLocaleString("ja-JP"):"—"
-  ];
-  for(const value of values){
-   const td=document.createElement("td");
-   td.textContent=value;
-   tr.appendChild(td);
-  }
-  tbody.appendChild(tr);
- }
-}
+function yen(n){return "¥"+Math.round(n).toLocaleString("ja-JP")}
+function show(id,value){document.getElementById(id).textContent=value}
 
 document.getElementById("csvFile").addEventListener("change",async e=>{
  const file=e.target.files[0];
  if(!file)return;
- setText("fileName",file.name);
- setText("status","CSVを読み込んでいます…");
- setText("aiStatus","");
- setText("analysis","");
+ show("fileName",file.name);
+ show("status","CSVを読み込んでいます…");
  document.getElementById("analyzeButton").disabled=true;
+ show("aiStatus","");
+ show("analysis","");
 
  try{
-  const text=await file.text();
-  const parsed=parseCSV(text);
-  if(parsed.length<2)throw new Error("データ行が見つかりません。");
+  const rows=parseCSV(await file.text());
 
-  const headers=parsed[0];
-  const columns={};
-  for(const key of Object.keys(aliases))columns[key]=findColumn(headers,key);
+  // タイトル行や空行を飛ばし、ショップ名がある行を見出しとして探す
+  const headerIndex=rows.findIndex(r=>r.some(c=>c.trim()==="ショップ名"));
+  if(headerIndex<0)throw new Error("「ショップ名」の列が見つかりません。");
 
-  const found={};
-  for(const key of ["sales","reward","clicks","impressions","orders"])
-   found[key]=columns[key]>=0;
+  const headers=rows[headerIndex].map(x=>x.trim());
+  const index={
+   shop:headers.indexOf("ショップ名"),
+   reward:headers.indexOf("成果報酬"),
+   clicks:headers.indexOf("クリック数"),
+   orders:headers.indexOf("売上件数"),
+   sales:headers.indexOf("売上金額")
+  };
+  const missing=Object.entries(index).filter(([k,v])=>v<0).map(([k])=>k);
+  if(missing.length)throw new Error("必要な列がありません："+missing.join("、"));
 
-  const totals={sales:0,reward:0,clicks:0,impressions:0,orders:0};
-  const products={};
+  const shops={};
+  const totals={reward:0,clicks:0,orders:0,sales:0};
 
-  for(const cells of parsed.slice(1)){
-   const get=key=>columns[key]>=0?(cells[columns[key]]||""):"";
-   const name=get("product").trim()||"商品名不明";
+  for(const r of rows.slice(headerIndex+1)){
+   const name=(r[index.shop]||"").trim();
+   if(!name)continue;
    const p={
     name,
-    sales:cleanNumber(get("sales")),
-    reward:cleanNumber(get("reward")),
-    clicks:cleanNumber(get("clicks")),
-    impressions:cleanNumber(get("impressions")),
-    orders:cleanNumber(get("orders"))
+    reward:number(r[index.reward]),
+    clicks:number(r[index.clicks]),
+    orders:number(r[index.orders]),
+    sales:number(r[index.sales])
    };
-   for(const key of Object.keys(totals))totals[key]+=p[key];
-   if(!products[name])products[name]={...p};
-   else for(const key of Object.keys(totals))products[name][key]+=p[key];
+   totals.reward+=p.reward;
+   totals.clicks+=p.clicks;
+   totals.orders+=p.orders;
+   totals.sales+=p.sales;
+
+   if(!shops[name])shops[name]={...p};
+   else{
+    shops[name].reward+=p.reward;
+    shops[name].clicks+=p.clicks;
+    shops[name].orders+=p.orders;
+    shops[name].sales+=p.sales;
+   }
   }
 
-  allRows=parsed;
-  summary={
-   fileName:file.name,
-   rowCount:parsed.length-1,
-   totals,
-   found,
-   products:Object.values(products).sort((a,b)=>b.reward-a.reward).slice(0,100)
-  };
+  const list=Object.values(shops).sort((a,b)=>b.reward-a.reward);
+  if(!list.length)throw new Error("ショップ別のデータ行が見つかりません。");
 
-  showMetrics(totals,found);
-  renderProducts(products,found);
-  setText("status",
-   `読み込み成功：${parsed.length-1}行\n認識した列：`+
-   Object.entries(columns).filter(([k,v])=>v>=0).map(([k])=>k).join("、")+
-   "\n見つからない項目は「未取得」と表示しています。"
-  );
+  show("sales",yen(totals.sales));
+  show("reward",yen(totals.reward));
+  show("clicks",totals.clicks.toLocaleString("ja-JP"));
+  show("orders",totals.orders.toLocaleString("ja-JP"));
+  show("rpc",totals.clicks?(totals.reward/totals.clicks).toFixed(2)+"円":"—");
+  show("cvr",totals.clicks?(totals.orders/totals.clicks*100).toFixed(2)+"%":"—");
+
+  const tbody=document.getElementById("shopRows");
+  tbody.replaceChildren();
+  for(const p of list){
+   const tr=document.createElement("tr");
+   [p.name,yen(p.reward),p.clicks.toLocaleString("ja-JP"),p.orders.toLocaleString("ja-JP"),yen(p.sales)].forEach(v=>{
+    const td=document.createElement("td");
+    td.textContent=v;
+    tr.appendChild(td);
+   });
+   tbody.appendChild(tr);
+  }
+
+  summary={
+   reportTitle:rows.slice(0,headerIndex).flat().join(" "),
+   rowCount:list.length,
+   totals,
+   shops:list.slice(0,100)
+  };
+  show("status",`読み込み成功！ ${list.length}ショップを集計しました。`);
   document.getElementById("analyzeButton").disabled=false;
+
  }catch(err){
-  setText("status","読み込みエラー："+err.message);
+  show("status","読み込みエラー："+err.message);
  }
 });
 
 document.getElementById("analyzeButton").addEventListener("click",async()=>{
  if(!summary)return;
- const button=document.getElementById("analyzeButton");
- button.disabled=true;
- setText("aiStatus","Geminiが分析中です。少し待ってね…");
- setText("analysis","");
+ const btn=document.getElementById("analyzeButton");
+ btn.disabled=true;
+ show("aiStatus","Geminiが分析中です…");
+ show("analysis","");
 
  try{
   const response=await fetch(WORKER_URL,{
@@ -262,13 +214,13 @@ document.getElementById("analyzeButton").addEventListener("click",async()=>{
   });
   const result=await response.json();
   if(!response.ok)throw new Error(result.detail||result.error||"APIエラー");
-  if(!result.success||!result.analysis)throw new Error("AIの回答を取得できませんでした。");
-  setText("analysis",result.analysis);
-  setText("aiStatus","分析が完了しました！");
+  if(!result.success||!result.analysis)throw new Error("AIの回答がありません。");
+  show("analysis",result.analysis);
+  show("aiStatus","分析完了！");
  }catch(err){
-  setText("aiStatus","エラー："+err.message);
+  show("aiStatus","エラー："+err.message);
  }finally{
-  button.disabled=false;
+  btn.disabled=false;
  }
 });
 </script>
