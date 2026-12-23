@@ -5,291 +5,272 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
-<title>Affiliate Analytics</title>
+<title>アフィリエイト分析ダッシュボード</title>
 <style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#e8edf5;background:#101827}
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#f4f7fb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{padding:23px 18px 18px;background:#172338;border-bottom:1px solid #2b3a52}
-.brand{font-size:12px;color:#8da6c8;letter-spacing:2px}
-h1{font-size:23px;margin:7px 0}
-.sub{font-size:12px;color:#9aabc2}
-main{padding:18px;max-width:850px;margin:auto}
-h2{font-size:16px;margin:25px 0 12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-.card{background:#1b2940;border:1px solid #2c3c55;border-radius:14px;padding:15px;min-width:0}
-.metric-label{font-size:12px;color:#a7b7cd}
-.metric{font-size:23px;font-weight:700;margin-top:9px;overflow-wrap:anywhere}
-.unit{font-size:11px;color:#8da6c8;margin-top:4px}
-.panel{background:#1b2940;border:1px solid #2c3c55;border-radius:14px;padding:16px;margin-bottom:12px}
-button,.file-button{display:inline-block;border:0;border-radius:10px;background:#3979e8;color:white;padding:12px 16px;font-size:14px;font-weight:600;cursor:pointer}
-button.secondary{background:#30425d}
+body{margin:0;padding:20px;max-width:1100px;margin:auto}
+header{padding:22px 0}
+h1{font-size:25px;margin:0 0 8px}
+.sub,.muted{color:#9aa9bd;font-size:13px}
+.panel{background:#1b2738;border:1px solid #304057;border-radius:15px;padding:18px;margin:14px 0}
+h2{font-size:18px;margin:0 0 14px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.metric{background:#243349;padding:15px;border-radius:12px;min-width:0}
+.metric small{display:block;color:#aebbd0;font-size:12px}
+.metric strong{display:block;font-size:22px;margin-top:8px;overflow-wrap:anywhere}
+button,.filebutton{background:#3978e8;color:white;border:0;border-radius:9px;padding:12px 17px;font-size:14px;font-weight:600;cursor:pointer;display:inline-block}
+button:disabled{opacity:.5;cursor:not-allowed}
 input[type=file]{display:none}
-.file-button{margin-top:10px}
-.note{font-size:12px;line-height:1.7;color:#a9bad0}
-.status{font-size:13px;color:#9db4d4;margin-top:12px;line-height:1.6}
-table{width:100%;border-collapse:collapse;font-size:12px;min-width:450px}
-th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #34435a}
-th{color:#a9bad0;font-weight:500}
-.table-wrap{overflow-x:auto}
-.empty{color:#a9bad0;font-size:13px;line-height:1.8;padding:12px 0}
-.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#263d5c;color:#a9c9ff;font-size:11px}
-footer{text-align:center;color:#71849e;font-size:11px;padding:25px}
-.warning{color:#f4c77b}
-.good{color:#83d9b0}
-@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:11px 8px;border-bottom:1px solid #34445b;text-align:left}
+th{color:#aebbd0}
+.tablewrap{overflow-x:auto}
+#status{white-space:pre-wrap;line-height:1.7}
+#analysis{white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere}
+.notice{font-size:12px;color:#aebbd0;line-height:1.7}
+.empty{color:#aebbd0;text-align:center;padding:22px}
+@media(max-width:650px){
+ body{padding:14px}
+ .metrics{grid-template-columns:repeat(2,1fr)}
+ h1{font-size:21px}
+ .metric strong{font-size:19px}
+}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand">ANALYTICS PLATFORM</div>
-  <h1>Affiliate Analytics</h1>
-  <div class="sub">楽天アフィリエイト分析ダッシュボード</div>
+<h1>📊 アフィリエイト分析</h1>
+<div class="sub">楽天アフィリエイト実績を集計・分析するダッシュボード</div>
 </header>
 
-<main>
-  <div class="panel">
-    <span class="tag">Dashboard / ホーム</span>
-    <h2 style="margin-top:12px">データを読み込もう</h2>
-    <div class="note">
-      楽天アフィリエイトのレポートCSVを読み込むと、成果を自動集計します。<br>
-      CSVはこのブラウザ内で処理します。外部サーバーには送信しません。
-    </div>
-    <label class="file-button" for="csvFile">CSVファイルを選択</label>
-    <input type="file" id="csvFile" accept=".csv,text/csv">
-    <div id="status" class="status">まだデータは読み込まれていません。</div>
-    <div style="margin-top:14px">
-      <button class="secondary" id="clearBtn">保存データを削除</button>
-    </div>
-  </div>
+<section class="panel">
+<h2>① CSVデータを読み込む</h2>
+<label class="filebutton" for="csvFile">CSVファイルを選択</label>
+<input id="csvFile" type="file" accept=".csv,text/csv">
+<p id="fileName" class="muted">まだファイルが選択されていません。</p>
+<p id="status" class="notice">CSVを選択すると、実績を集計します。</p>
+<p class="notice">※データはこの画面内で処理します。AI分析を実行した場合のみ、集計データをCloudflare経由でGeminiに送信します。</p>
+</section>
 
-  <h2>Overview / 成果概要</h2>
-  <div class="grid">
-    <div class="card">
-      <div class="metric-label">売上金額</div>
-      <div class="metric" id="sales">—</div>
-      <div class="unit">円</div>
-    </div>
-    <div class="card">
-      <div class="metric-label">成果報酬</div>
-      <div class="metric" id="reward">—</div>
-      <div class="unit">円</div>
-    </div>
-    <div class="card">
-      <div class="metric-label">クリック数</div>
-      <div class="metric" id="clicks">—</div>
-      <div class="unit">クリック</div>
-    </div>
-    <div class="card">
-      <div class="metric-label">IMP / 表示回数</div>
-      <div class="metric" id="impressions">未取得</div>
-      <div class="unit">データがある場合のみ表示</div>
-    </div>
-  </div>
+<section class="panel">
+<h2>② 全体実績</h2>
+<div class="metrics">
+<div class="metric"><small>売上</small><strong id="sales">—</strong></div>
+<div class="metric"><small>報酬</small><strong id="reward">—</strong></div>
+<div class="metric"><small>クリック数</small><strong id="clicks">—</strong></div>
+<div class="metric"><small>注文数</small><strong id="orders">—</strong></div>
+<div class="metric"><small>表示回数</small><strong id="impressions">—</strong></div>
+<div class="metric"><small>クリック率</small><strong id="ctr">—</strong></div>
+<div class="metric"><small>注文率</small><strong id="cvr">—</strong></div>
+<div class="metric"><small>報酬率</small><strong id="rewardRate">—</strong></div>
+</div>
+</section>
 
-  <h2>Analytics / 詳細分析</h2>
-  <div class="grid">
-    <div class="card">
-      <div class="metric-label">注文数</div>
-      <div class="metric" id="orders">—</div>
-    </div>
-    <div class="card">
-      <div class="metric-label">クリック注文率</div>
-      <div class="metric" id="orderRate">—</div>
-      <div class="unit">注文数 ÷ クリック数</div>
-    </div>
-    <div class="card">
-      <div class="metric-label">クリック単価</div>
-      <div class="metric" id="perClick">—</div>
-      <div class="unit">報酬 ÷ クリック数</div>
-    </div>
-    <div class="card">
-      <div class="metric-label">平均注文額</div>
-      <div class="metric" id="averageOrder">—</div>
-      <div class="unit">売上 ÷ 注文数</div>
-    </div>
-  </div>
+<section class="panel">
+<h2>③ 商品別実績</h2>
+<div class="tablewrap">
+<table>
+<thead><tr><th>商品名</th><th>売上</th><th>報酬</th><th>クリック</th><th>注文</th></tr></thead>
+<tbody id="productRows"><tr><td colspan="5" class="empty">CSVを読み込んでください。</td></tr></tbody>
+</table>
+</div>
+</section>
 
-  <h2>Products / 商品分析</h2>
-  <div class="panel">
-    <div id="productArea" class="empty">CSVを読み込むと商品別の成果が表示されます。</div>
-  </div>
-
-  <h2>AI Advice / 改善アドバイス</h2>
-  <div class="panel">
-    <div id="advice" class="empty">
-      データを読み込むと、数値に基づいた改善ポイントを表示します。
-    </div>
-    <div class="note">※外部AIではなく、統計とルールに基づく分析です。</div>
-  </div>
-
-  <h2>Data / データ管理</h2>
-  <div class="panel">
-    <div class="note">
-      <div>読み込みデータ：<strong id="rowCount">0件</strong></div>
-      <div>保存先：このブラウザの端末内ストレージ</div>
-      <div class="warning">ブラウザのデータ消去などで消える場合があります。元のCSVは別途保管してください。</div>
-    </div>
-  </div>
-</main>
-
-<footer>Affiliate Analytics v1.0</footer>
+<section class="panel">
+<h2>④ Gemini AI分析</h2>
+<p class="notice">集計した実績をもとに、良い結果の商品・改善候補・具体的な改善案を分析します。</p>
+<button id="analyzeButton" disabled>AI分析を実行する</button>
+<p id="aiStatus" class="notice"></p>
+<div id="analysis"></div>
+</section>
 
 <script>
-const $ = id => document.getElementById(id);
-let records = [];
+const WORKER_URL = "https://affiliate-analytics-api.kjiro702.workers.dev/";
 
-function numberValue(value){
-  if(value===undefined || value===null || value==="") return null;
-  const n=Number(String(value).replace(/[¥￥,\s円]/g,""));
-  return Number.isFinite(n)?n:null;
-}
+let allRows = [];
+let summary = null;
+
+const aliases = {
+ product:["商品名","商品","商品タイトル","アイテム名","成果商品名"],
+ genre:["ジャンル","カテゴリ","カテゴリー"],
+ sales:["売上金額","売上","売上額","商品売上","売上合計"],
+ reward:["報酬","成果報酬","報酬額","確定報酬","獲得報酬"],
+ clicks:["クリック数","クリック","クリック件数"],
+ impressions:["インプレッション","表示回数","表示数"],
+ orders:["注文数","注文","注文件数","成果件数"]
+};
 
 function parseCSV(text){
-  const rows=[];
-  let row=[],cell="",quoted=false;
-  text=text.replace(/^\uFEFF/,"");
-  for(let i=0;i<text.length;i++){
-    const c=text[i],next=text[i+1];
-    if(c==='"' && quoted && next==='"'){cell+='"';i++}
-    else if(c==='"'){quoted=!quoted}
-    else if(c==="," && !quoted){row.push(cell);cell=""}
-    else if((c==="\n" || c==="\r") && !quoted){
-      if(c==="\r" && next==="\n")i++;
-      row.push(cell);
-      if(row.some(v=>v.trim()!==""))rows.push(row);
-      row=[];cell="";
-    }else{cell+=c}
+ const rows=[];
+ let row=[],cell="",quoted=false;
+ text=text.replace(/^\uFEFF/,"");
+ for(let i=0;i<text.length;i++){
+  const c=text[i],next=text[i+1];
+  if(c === '"'){
+   if(quoted && next === '"'){cell+='"';i++;}
+   else quoted=!quoted;
+  }else if(c === "," && !quoted){
+   row.push(cell);cell="";
+  }else if((c === "\n" || c === "\r") && !quoted){
+   if(c === "\r" && next === "\n")i++;
+   row.push(cell);cell="";
+   if(row.some(v=>v.trim()!==""))rows.push(row);
+   row=[];
+  }else cell+=c;
+ }
+ row.push(cell);
+ if(row.some(v=>v.trim()!==""))rows.push(row);
+ return rows;
+}
+
+function cleanNumber(value){
+ if(value===undefined || value===null || value.trim()==="")return 0;
+ const n=Number(value.replace(/[￥¥,\s円%]/g,""));
+ return Number.isFinite(n)?n:0;
+}
+
+function findColumn(headers,key){
+ const normalized=headers.map(h=>h.trim().replace(/\s/g,""));
+ return normalized.findIndex(h=>aliases[key].some(a=>h===a.replace(/\s/g,"")));
+}
+
+function yen(value){
+ return "¥"+Math.round(value).toLocaleString("ja-JP");
+}
+
+function setText(id,value){
+ document.getElementById(id).textContent=value;
+}
+
+function showMetrics(totals,found){
+ setText("sales",found.sales?yen(totals.sales):"未取得");
+ setText("reward",found.reward?yen(totals.reward):"未取得");
+ setText("clicks",found.clicks?totals.clicks.toLocaleString("ja-JP"):"未取得");
+ setText("orders",found.orders?totals.orders.toLocaleString("ja-JP"):"未取得");
+ setText("impressions",found.impressions?totals.impressions.toLocaleString("ja-JP"):"未取得");
+ setText("ctr",found.clicks&&found.impressions&&totals.impressions?
+  (totals.clicks/totals.impressions*100).toFixed(2)+"%":"未取得");
+ setText("cvr",found.orders&&found.clicks&&totals.clicks?
+  (totals.orders/totals.clicks*100).toFixed(2)+"%":"未取得");
+ setText("rewardRate",found.reward&&found.sales&&totals.sales?
+  (totals.reward/totals.sales*100).toFixed(2)+"%":"未取得");
+}
+
+function renderProducts(products,found){
+ const tbody=document.getElementById("productRows");
+ tbody.replaceChildren();
+ const list=Object.values(products).sort((a,b)=>b.reward-a.reward);
+ if(!list.length){
+  const tr=document.createElement("tr"),td=document.createElement("td");
+  td.colSpan=5;td.className="empty";td.textContent="商品名の列が見つかりませんでした。";
+  tr.appendChild(td);tbody.appendChild(tr);return;
+ }
+ for(const p of list.slice(0,100)){
+  const tr=document.createElement("tr");
+  const values=[
+   p.name,
+   found.sales?yen(p.sales):"—",
+   found.reward?yen(p.reward):"—",
+   found.clicks?p.clicks.toLocaleString("ja-JP"):"—",
+   found.orders?p.orders.toLocaleString("ja-JP"):"—"
+  ];
+  for(const value of values){
+   const td=document.createElement("td");
+   td.textContent=value;
+   tr.appendChild(td);
   }
-  row.push(cell);
-  if(row.some(v=>v.trim()!==""))rows.push(row);
-  if(rows.length<2)return [];
-  const headers=rows.shift().map(v=>v.trim());
-  return rows.map(r=>{
-    const obj={};
-    headers.forEach((h,i)=>obj[h]=(r[i]||"").trim());
-    return obj;
-  });
+  tbody.appendChild(tr);
+ }
 }
 
-function findValue(obj,keys){
-  const entries=Object.entries(obj);
-  for(const key of keys){
-    const found=entries.find(([h])=>h.toLowerCase().replace(/\s/g,"").includes(key.toLowerCase().replace(/\s/g,"")));
-    if(found)return found[1];
-  }
-  return null;
-}
+document.getElementById("csvFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ setText("fileName",file.name);
+ setText("status","CSVを読み込んでいます…");
+ setText("aiStatus","");
+ setText("analysis","");
+ document.getElementById("analyzeButton").disabled=true;
 
-function normalize(row){
-  return {
-    product:findValue(row,["商品名","商品","product","item"])||"商品名未取得",
-    date:findValue(row,["日付","年月日","date"])||"",
-    clicks:numberValue(findValue(row,["クリック数","クリック","clicks","click"])) ,
-    orders:numberValue(findValue(row,["注文数","注文件数","orders","order"])) ,
-    sales:numberValue(findValue(row,["売上金額","売上","sales","amount"])) ,
-    reward:numberValue(findValue(row,["成果報酬","報酬","確定報酬","reward","commission"])) ,
-    impressions:numberValue(findValue(row,["インプレッション","表示回数","imp","impressions"]))
-  };
-}
+ try{
+  const text=await file.text();
+  const parsed=parseCSV(text);
+  if(parsed.length<2)throw new Error("データ行が見つかりません。");
 
-function yen(n){
-  return n===null?"未取得":Math.round(n).toLocaleString("ja-JP");
-}
-function sum(key){
-  const vals=records.map(r=>r[key]).filter(v=>v!==null);
-  return vals.length?vals.reduce((a,b)=>a+b,0):null;
-}
-function show(id,value){
-  $(id).textContent=value;
-}
+  const headers=parsed[0];
+  const columns={};
+  for(const key of Object.keys(aliases))columns[key]=findColumn(headers,key);
 
-function render(){
-  const sales=sum("sales"),reward=sum("reward"),clicks=sum("clicks"),
-        orders=sum("orders"),impressions=sum("impressions");
+  const found={};
+  for(const key of ["sales","reward","clicks","impressions","orders"])
+   found[key]=columns[key]>=0;
 
-  show("sales",yen(sales));
-  show("reward",yen(reward));
-  show("clicks",yen(clicks));
-  show("impressions",yen(impressions));
-  show("orders",yen(orders));
-
-  show("orderRate",clicks>0 && orders!==null?(orders/clicks*100).toFixed(2)+"%":"未取得");
-  show("perClick",clicks>0 && reward!==null?yen(reward/clicks)+"円":"未取得");
-  show("averageOrder",orders>0 && sales!==null?yen(sales/orders)+"円":"未取得");
-  show("rowCount",records.length+"件");
-
+  const totals={sales:0,reward:0,clicks:0,impressions:0,orders:0};
   const products={};
-  records.forEach(r=>{
-    if(!products[r.product])products[r.product]={clicks:0,reward:0,orders:0};
-    if(r.clicks!==null)products[r.product].clicks+=r.clicks;
-    if(r.reward!==null)products[r.product].reward+=r.reward;
-    if(r.orders!==null)products[r.product].orders+=r.orders;
+
+  for(const cells of parsed.slice(1)){
+   const get=key=>columns[key]>=0?(cells[columns[key]]||""):"";
+   const name=get("product").trim()||"商品名不明";
+   const p={
+    name,
+    sales:cleanNumber(get("sales")),
+    reward:cleanNumber(get("reward")),
+    clicks:cleanNumber(get("clicks")),
+    impressions:cleanNumber(get("impressions")),
+    orders:cleanNumber(get("orders"))
+   };
+   for(const key of Object.keys(totals))totals[key]+=p[key];
+   if(!products[name])products[name]={...p};
+   else for(const key of Object.keys(totals))products[name][key]+=p[key];
+  }
+
+  allRows=parsed;
+  summary={
+   fileName:file.name,
+   rowCount:parsed.length-1,
+   totals,
+   found,
+   products:Object.values(products).sort((a,b)=>b.reward-a.reward).slice(0,100)
+  };
+
+  showMetrics(totals,found);
+  renderProducts(products,found);
+  setText("status",
+   `読み込み成功：${parsed.length-1}行\n認識した列：`+
+   Object.entries(columns).filter(([k,v])=>v>=0).map(([k])=>k).join("、")+
+   "\n見つからない項目は「未取得」と表示しています。"
+  );
+  document.getElementById("analyzeButton").disabled=false;
+ }catch(err){
+  setText("status","読み込みエラー："+err.message);
+ }
+});
+
+document.getElementById("analyzeButton").addEventListener("click",async()=>{
+ if(!summary)return;
+ const button=document.getElementById("analyzeButton");
+ button.disabled=true;
+ setText("aiStatus","Geminiが分析中です。少し待ってね…");
+ setText("analysis","");
+
+ try{
+  const response=await fetch(WORKER_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({data:summary})
   });
-
-  const list=Object.entries(products).sort((a,b)=>b[1].reward-a[1].reward);
-  if(!list.length){
-    $("productArea").textContent="商品データがありません。";
-  }else{
-    $("productArea").innerHTML='<div class="table-wrap"><table><thead><tr><th>商品名</th><th>クリック</th><th>注文</th><th>報酬</th></tr></thead><tbody>'+
-      list.map(([name,v])=>'<tr><td>'+escapeHTML(name)+'</td><td>'+v.clicks.toLocaleString()+'</td><td>'+v.orders.toLocaleString()+'</td><td>'+v.reward.toLocaleString()+'円</td></tr>').join("")+
-      '</tbody></table></div>';
-  }
-
-  const tips=[];
-  if(clicks===null)tips.push("クリック数が取得できていません。クリック数を含むレポートを確認しましょう。");
-  else if(clicks===0)tips.push("クリックがまだありません。投稿内容や商品選び、見てもらう機会を見直しましょう。");
-  else tips.push("クリック数は"+clicks.toLocaleString()+"件です。商品別のクリック数を比較して、反応のある商品を確認しましょう。");
-
-  if(impressions===null)tips.push("IMPは未取得です。表示回数を含む別のデータが必要です。クリック数からIMPを推定することはしていません。");
-  if(orders!==null && clicks>0){
-    const rate=orders/clicks*100;
-    tips.push("クリック注文率は"+rate.toFixed(2)+"%です。商品ページとの相性や紹介文を見直す参考にしましょう。");
-  }
-  if(reward!==null && clicks>0)tips.push("クリックあたりの報酬は"+(reward/clicks).toFixed(2)+"円です。報酬だけでなくクリック数や注文数も合わせて比較しましょう。");
-
-  $("advice").innerHTML=tips.map(t=>"<p>"+escapeHTML(t)+"</p>").join("");
-}
-
-function escapeHTML(s){
-  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-$("csvFile").addEventListener("change",async e=>{
-  const file=e.target.files[0];
-  if(!file)return;
-  try{
-    const text=await file.text();
-    const parsed=parseCSV(text);
-    if(!parsed.length)throw new Error("CSVのデータ行が見つかりません");
-    records=parsed.map(normalize);
-    localStorage.setItem("affiliateAnalyticsData",JSON.stringify(records));
-    render();
-    $("status").textContent=file.name+" を読み込みました。";
-  }catch(err){
-    $("status").textContent="読み込みエラー："+err.message;
-  }
-  e.target.value="";
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.detail||result.error||"APIエラー");
+  if(!result.success||!result.analysis)throw new Error("AIの回答を取得できませんでした。");
+  setText("analysis",result.analysis);
+  setText("aiStatus","分析が完了しました！");
+ }catch(err){
+  setText("aiStatus","エラー："+err.message);
+ }finally{
+  button.disabled=false;
+ }
 });
-
-$("clearBtn").addEventListener("click",()=>{
-  if(confirm("保存した分析データを削除しますか？")){
-    records=[];
-    localStorage.removeItem("affiliateAnalyticsData");
-    render();
-    $("status").textContent="保存データを削除しました。";
-  }
-});
-
-try{
-  const saved=localStorage.getItem("affiliateAnalyticsData");
-  if(saved){
-    records=JSON.parse(saved);
-    render();
-    $("status").textContent="前回保存したデータを読み込みました。";
-  }
-}catch(e){
-  $("status").textContent="保存データを読み込めませんでした。";
-}
 </script>
 </body>
 </html>
