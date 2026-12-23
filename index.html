@@ -3,487 +3,582 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827">
-<title>楽天アフィリエイト分析AI</title>
+<title>楽天ROOM AIアシスタント</title>
 <style>
 *{box-sizing:border-box}
-body{margin:auto;padding:16px;max-width:1100px;background:#101827;color:#e8edf5;font-family:system-ui,sans-serif}
-header{padding:18px 0}
-h1{font-size:24px}
-h2{font-size:18px}
-.panel{background:#1b2738;border:1px solid #304057;border-radius:14px;padding:17px;margin:14px 0}
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.metric{background:#243349;padding:14px;border-radius:10px}
+body{margin:auto;padding:15px;max-width:1150px;background:#101827;color:#e8edf5;font-family:system-ui,sans-serif}
+h1{font-size:24px}h2{font-size:18px}
+.panel{background:#1b2738;border:1px solid #304057;border-radius:14px;padding:16px;margin:13px 0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.metric{background:#243349;padding:13px;border-radius:10px}
 .metric small{display:block;color:#aebbd0}
-.metric strong{display:block;font-size:21px;margin-top:7px;overflow-wrap:anywhere}
-button,.filebutton,select{background:#3978e8;color:white;border:0;border-radius:9px;padding:12px 16px;font-weight:bold;cursor:pointer}
+.metric strong{font-size:20px;display:block;margin-top:6px;overflow-wrap:anywhere}
+button,.filebutton,select,input,textarea{font:inherit}
+button,.filebutton{background:#3978e8;color:white;border:0;border-radius:9px;padding:11px 14px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5}
-select{background:#243349;border:1px solid #50617a}
+input,select,textarea{background:#101827;color:#e8edf5;border:1px solid #50617a;border-radius:8px;padding:10px;width:100%;margin:5px 0}
+textarea{min-height:90px;resize:vertical}
 input[type=file]{display:none}
-.muted,.notice{color:#aebbd0;font-size:13px;line-height:1.7}
-.tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{padding:11px 8px;border-bottom:1px solid #34445b;text-align:left}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:8px 0}
+.tabs button{white-space:nowrap;background:#243349}
+.tabs button.active{background:#3978e8}
+.page{display:none}.page.active{display:block}
+.muted{color:#aebbd0;font-size:13px;line-height:1.7}
+.result{white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere;background:#243349;border-radius:9px;padding:13px;margin-top:10px}
+.item{background:#243349;border-radius:9px;padding:12px;margin:9px 0;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
+td,th{padding:10px;border-bottom:1px solid #34445b;text-align:left}
 th{color:#aebbd0}
-#analysis{white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere}
-.alert{background:#382d24;border:1px solid #82603c;padding:12px;border-radius:9px;margin:8px 0;line-height:1.7}
-.good{background:#203b32;border:1px solid #39775c;padding:12px;border-radius:9px;margin:8px 0}
-.historyItem{background:#243349;padding:12px;border-radius:9px;margin:8px 0}
-.historyItem button{margin-top:8px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-@media(max-width:650px){
- .metrics{grid-template-columns:repeat(2,1fr)}
- h1{font-size:21px}
- .metric strong{font-size:18px}
-}
+.tablewrap{overflow-x:auto}
+canvas{width:100%;height:220px;background:#243349;border-radius:9px}
+a{color:#83b4ff;overflow-wrap:anywhere}
+.notice{padding:10px;background:#203b32;border-radius:9px;margin:8px 0}
+.danger{background:#773c3c}
+@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}h1{font-size:21px}.metric strong{font-size:17px}}
 </style>
 </head>
 <body>
 
 <header>
-<h1>📊 楽天アフィリエイト分析AI</h1>
-<div class="muted">売上分析・データ保存・AI戦略提案</div>
+<h1>📊 楽天ROOM AIアシスタント</h1>
+<p class="muted">売上分析・商品リサーチ・投稿管理・AI戦略</p>
 </header>
 
 <section class="panel">
-<h2>① 分析するアカウント</h2>
-<p class="notice">家族と自分の実績を分けて管理します。</p>
+<h2>アカウント</h2>
 <select id="account">
 <option value="family">自分の紹介成果</option>
 <option value="self">その他の紹介成果（将来用）</option>
 </select>
-<p id="accountStatus" class="notice"></p>
+<p class="muted" id="accountInfo">あなたが紹介して発生した成果を管理します。</p>
 </section>
 
-<section class="panel">
-<h2>② CSV読み込み</h2>
-<label class="filebutton" for="csvFile">CSVファイルを選択</label>
+<nav class="tabs">
+<button class="active" data-page="dashboard">実績</button>
+<button data-page="posts">投稿管理</button>
+<button data-page="products">商品管理</button>
+<button data-page="ai">AI作戦会議</button>
+<button data-page="goals">目標・予測</button>
+<button data-page="data">データ管理</button>
+</nav>
+
+<section class="page active" id="dashboard">
+<div class="panel">
+<h2>① CSV読み込み</h2>
+<label class="filebutton" for="csvFile">CSVを選択</label>
 <input id="csvFile" type="file" accept=".csv,text/csv">
 <p id="fileName" class="muted">ファイル未選択</p>
-<p id="status" class="notice">CSVを選択してください。</p>
-</section>
+<p id="status" class="muted">CSVを選択してください。</p>
+</div>
 
-<section class="panel">
-<h2>③ 全体実績</h2>
-<div class="metrics">
+<div class="panel">
+<h2>② 全体実績</h2>
+<div class="grid">
 <div class="metric"><small>売上金額</small><strong id="sales">—</strong></div>
 <div class="metric"><small>成果報酬</small><strong id="reward">—</strong></div>
 <div class="metric"><small>クリック数</small><strong id="clicks">—</strong></div>
 <div class="metric"><small>売上件数</small><strong id="orders">—</strong></div>
-<div class="metric"><small>クリック単価相当の報酬</small><strong id="rpc">—</strong></div>
-<div class="metric"><small>売上件数÷クリック数</small><strong id="cvr">—</strong></div>
+<div class="metric"><small>報酬÷クリック</small><strong id="rpc">—</strong></div>
+<div class="metric"><small>注文÷クリック</small><strong id="cvr">—</strong></div>
+<div class="metric"><small>登録期間数</small><strong id="months">0</strong></div>
+<div class="metric"><small>目標達成率</small><strong id="achievement">—</strong></div>
 </div>
-<p class="notice">※売上件数÷クリック数は参考指標です。</p>
-</section>
+</div>
 
-<section class="panel">
+<div class="panel">
+<h2>③ 売上・報酬推移</h2>
+<canvas id="chart" width="900" height="260"></canvas>
+<p class="muted">保存された期間データを表示します。</p>
+</div>
+
+<div class="panel">
 <h2>④ ショップ別ランキング</h2>
 <div class="tablewrap">
 <table>
-<thead>
-<tr><th>ショップ名</th><th>成果報酬</th><th>クリック数</th><th>売上件数</th><th>売上金額</th></tr>
-</thead>
-<tbody id="shopRows">
-<tr><td colspan="5">CSVを読み込んでください。</td></tr>
-</tbody>
+<thead><tr><th>ショップ</th><th>報酬</th><th>クリック</th><th>件数</th><th>売上</th></tr></thead>
+<tbody id="shopRows"><tr><td colspan="5">CSVを読み込んでください。</td></tr></tbody>
 </table>
 </div>
-</section>
-
-<section class="panel">
-<h2>⑤ 過去データとの比較・異常検知</h2>
-<div id="comparison" class="notice">データを読み込むと比較します。</div>
-</section>
-
-<section class="panel">
-<h2>⑥ 保存データ</h2>
-<p class="notice">このブラウザ内に保存されたデータです。別の端末やブラウザには自動同期されません。</p>
-<div id="history"></div>
-<div class="row">
-<button id="exportButton">保存データをバックアップ</button>
 </div>
-<p id="storageStatus" class="notice"></p>
+
+<div class="panel">
+<h2>⑤ 前回データ比較・異常検知</h2>
+<div id="comparison" class="muted">データを読み込んでください。</div>
+</div>
 </section>
 
-<section class="panel">
-<h2>⑦ Gemini AI分析・投稿ジャンル提案</h2>
-<p class="notice">現在選択中のアカウントのデータを分析します。</p>
-<button id="analyzeButton" disabled>AI分析を実行</button>
-<p id="aiStatus" class="notice"></p>
-<div id="analysis"></div>
+<section class="page" id="posts">
+<div class="panel">
+<h2>投稿カレンダー・投稿記録</h2>
+<label>投稿日</label><input type="date" id="postDate">
+<label>商品名</label><input id="postName" placeholder="商品名">
+<label>商品URL</label><input id="postUrl" placeholder="https://...">
+<label>ジャンル</label><input id="postGenre" placeholder="例：キッチン用品">
+<label>投稿文</label><textarea id="postCaption" placeholder="投稿文"></textarea>
+<button id="savePost">投稿を記録する</button>
+<div id="postList"></div>
+</div>
+
+<div class="panel">
+<h2>投稿別成果分析</h2>
+<p class="muted">投稿記録とショップ別CSVは直接対応しない場合があります。手動で成果を紐付けることができます。</p>
+<div id="postAnalysis"></div>
+</div>
+</section>
+
+<section class="page" id="products">
+<div class="panel">
+<h2>商品リサーチAI</h2>
+<label>探したいジャンル</label>
+<input id="researchGenre" placeholder="例：収納用品、日用品">
+<label>条件</label>
+<textarea id="researchCondition" placeholder="高評価、レビュー数が多い、価格帯など"></textarea>
+<button data-ai="research">商品候補をリサーチ</button>
+<div id="researchResult" class="result"></div>
+</div>
+
+<div class="panel">
+<h2>商品比較AI</h2>
+<textarea id="compareInput" placeholder="商品名・価格・評価・レビュー数などを商品ごとに入力"></textarea>
+<button data-ai="compare">商品を比較する</button>
+<div id="compareResult" class="result"></div>
+</div>
+
+<div class="panel">
+<h2>価格・セール記録</h2>
+<p class="muted">価格を定期的に記録し、過去の入力価格と比較します。自動価格監視ではありません。</p>
+<input id="priceName" placeholder="商品名">
+<input id="priceValue" type="number" placeholder="現在価格（円）">
+<input id="priceUrl" placeholder="商品URL">
+<button id="savePrice">価格を記録</button>
+<div id="priceList"></div>
+</div>
+</section>
+
+<section class="page" id="ai">
+<div class="panel">
+<h2>AI作戦会議</h2>
+<p class="muted">現在の実績をもとに、次の行動を考えます。</p>
+<button data-ai="strategy">AI作戦会議を開始</button>
+<div id="strategyResult" class="result"></div>
+</div>
+
+<div class="panel">
+<h2>ジャンル発掘AI</h2>
+<input id="genreCondition" placeholder="興味のあるジャンル・条件">
+<button data-ai="genre">おすすめジャンルを探す</button>
+<div id="genreResult" class="result"></div>
+</div>
+
+<div class="panel">
+<h2>投稿文自動生成</h2>
+<input id="captionProduct" placeholder="商品名">
+<textarea id="captionFeatures" placeholder="確認できている商品の特徴・価格・レビュー情報"></textarea>
+<button data-ai="caption">投稿文を生成</button>
+<div id="captionResult" class="result"></div>
+</div>
+
+<div class="panel">
+<h2>週間AIレポート</h2>
+<button data-ai="weekly">週間レポートを作成</button>
+<div id="weeklyResult" class="result"></div>
+</div>
+
+<div class="panel">
+<h2>キーワード分析</h2>
+<input id="keywordInput" placeholder="商品名・ジャンル">
+<button data-ai="keywords">キーワードを提案</button>
+<div id="keywordResult" class="result"></div>
+</div>
+</section>
+
+<section class="page" id="goals">
+<div class="panel">
+<h2>目標達成シミュレーション</h2>
+<label>月間報酬目標（円）</label>
+<input type="number" id="goal" value="10000">
+<button id="saveGoal">目標を保存</button>
+<div id="goalResult" class="result"></div>
+</div>
+
+<div class="panel">
+<h2>売上予測AI</h2>
+<button data-ai="forecast">現在の実績から予測する</button>
+<div id="forecastResult" class="result"></div>
+</div>
+</section>
+
+<section class="page" id="data">
+<div class="panel">
+<h2>保存データ</h2>
+<div id="history"></div>
+</div>
+
+<div class="panel">
+<h2>バックアップ・復元</h2>
+<button id="exportButton">JSONバックアップを保存</button>
+<label class="filebutton" for="restoreFile">バックアップを復元</label>
+<input id="restoreFile" type="file" accept=".json,application/json">
+<p id="storageStatus" class="muted"></p>
+</div>
 </section>
 
 <script>
-const WORKER_URL="https://affiliate-analytics-api.kjiro702.workers.dev/";
-const STORAGE_KEY="rakutenAffiliateHistoryV1";
+const API="https://affiliate-analytics-api.kjiro702.workers.dev/";
+const KEY="rakutenAffiliateHistoryV1";
+const POSTKEY="rakutenRoomPostsV1";
+const PRICEKEY="rakutenRoomPricesV1";
+const GOALKEY="rakutenRoomGoalV1";
 
-let summary=null;
-let currentReportId=null;
+let current=null;
 
-function getHistory(){
- try{
-  return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
- }catch(e){
-  return [];
- }
-}
-
-function saveHistory(data){
- localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
-}
-
-function yen(n){
- return "¥"+Math.round(n).toLocaleString("ja-JP");
-}
-
-function show(id,value){
- document.getElementById(id).textContent=value;
-}
+const $=id=>document.getElementById(id);
+const yen=n=>"¥"+Math.round(Number(n)||0).toLocaleString("ja-JP");
+const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]")}catch{return []}};
+const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const account=()=>$("account").value;
 
 function number(v){
- if(!v)return 0;
- const n=Number(String(v).replace(/[￥¥,\s円%]/g,""));
+ const n=Number(String(v||"").replace(/[￥¥,\s円%]/g,""));
  return Number.isFinite(n)?n:0;
 }
 
 function parseCSV(text){
  text=text.replace(/^\uFEFF/,"");
- const rows=[];
- let row=[],cell="",quoted=false;
-
+ const rows=[];let row=[],cell="",quoted=false;
  for(let i=0;i<text.length;i++){
   const c=text[i],next=text[i+1];
-
   if(c==='"'){
-   if(quoted&&next==='"'){cell+='"';i++;}
+   if(quoted&&next==='"'){cell+='"';i++}
    else quoted=!quoted;
-  }else if(c===","&&!quoted){
-   row.push(cell);cell="";
-  }else if((c==="\n"||c==="\r")&&!quoted){
+  }else if(c===","&&!quoted){row.push(cell);cell=""}
+  else if((c==="\n"||c==="\r")&&!quoted){
    if(c==="\r"&&next==="\n")i++;
    row.push(cell);cell="";
-   if(row.some(x=>x.trim()!==""))rows.push(row);
+   if(row.some(x=>x.trim()))rows.push(row);
    row=[];
-  }else{
-   cell+=c;
-  }
+  }else cell+=c;
  }
- row.push(cell);
- if(row.some(x=>x.trim()!==""))rows.push(row);
+ row.push(cell);if(row.some(x=>x.trim()))rows.push(row);
  return rows;
 }
 
-function clearDashboard(){
- summary=null;
- currentReportId=null;
- ["sales","reward","clicks","orders","rpc","cvr"].forEach(id=>show(id,"—"));
- document.getElementById("shopRows").innerHTML=
-  '<tr><td colspan="5">CSVを読み込んでください。</td></tr>';
- show("comparison","データを読み込むと比較します。");
- show("analysis","");
- show("aiStatus","");
- document.getElementById("analyzeButton").disabled=true;
+function totals(list){
+ return list.reduce((a,p)=>{
+  a.reward+=p.reward;a.sales+=p.sales;
+  a.clicks+=p.clicks;a.orders+=p.orders;return a;
+ },{reward:0,sales:0,clicks:0,orders:0});
 }
 
-function renderDashboard(report){
- summary={
-  reportTitle:report.reportTitle,
-  accountType:report.account,
-  rowCount:report.shops.length,
-  totals:report.totals,
-  shops:report.shops.slice(0,100)
- };
- currentReportId=report.id;
+function history(){
+ return read(KEY).filter(x=>x.account===account())
+ .sort((a,b)=>b.importedAt-a.importedAt);
+}
 
+function currentSummary(){
+ return current?{
+  account:account()==="family"?"自分の紹介成果":"その他の紹介成果",
+  reportTitle:current.reportTitle,
+  totals:current.totals,
+  shops:current.shops.slice(0,100)
+ }:null;
+}
+
+function render(report){
+ current=report;
  const t=report.totals;
- show("sales",yen(t.sales));
- show("reward",yen(t.reward));
- show("clicks",t.clicks.toLocaleString("ja-JP"));
- show("orders",t.orders.toLocaleString("ja-JP"));
- show("rpc",t.clicks?(t.reward/t.clicks).toFixed(2)+"円":"—");
- show("cvr",t.clicks?(t.orders/t.clicks*100).toFixed(2)+"%":"—");
+ $("sales").textContent=yen(t.sales);
+ $("reward").textContent=yen(t.reward);
+ $("clicks").textContent=t.clicks.toLocaleString();
+ $("orders").textContent=t.orders.toLocaleString();
+ $("rpc").textContent=t.clicks?(t.reward/t.clicks).toFixed(2)+"円":"—";
+ $("cvr").textContent=t.clicks?(t.orders/t.clicks*100).toFixed(2)+"%":"—";
+ $("months").textContent=history().length;
+ $("achievement").textContent=(t.reward/Math.max(1,Number(localStorage.getItem(GOALKEY)||10000))*100).toFixed(1)+"%";
 
- const tbody=document.getElementById("shopRows");
- tbody.replaceChildren();
-
- for(const p of report.shops){
+ $("shopRows").replaceChildren();
+ report.shops.forEach(p=>{
   const tr=document.createElement("tr");
-  [p.name,yen(p.reward),p.clicks.toLocaleString("ja-JP"),
-   p.orders.toLocaleString("ja-JP"),yen(p.sales)].forEach(v=>{
-   const td=document.createElement("td");
-   td.textContent=v;
-   tr.appendChild(td);
+  [p.name,yen(p.reward),p.clicks,p.orders,yen(p.sales)].forEach(v=>{
+   const td=document.createElement("td");td.textContent=v;tr.append(td);
   });
-  tbody.appendChild(tr);
- }
-
- document.getElementById("analyzeButton").disabled=false;
- show("status","保存データを表示中："+report.reportTitle);
- detectChanges(report);
+  $("shopRows").append(tr);
+ });
+ detect(report);drawChart();renderHistory();renderPostAnalysis();renderGoal();
 }
 
-function detectChanges(report){
- const history=getHistory()
-  .filter(x=>x.account===report.account&&x.id!==report.id)
-  .sort((a,b)=>b.importedAt-a.importedAt);
-
+function detect(report){
+ const old=history().filter(x=>x.id!==report.id)[0];
+ const box=$("comparison");box.replaceChildren();
  const messages=[];
- const t=report.totals;
-
- if(t.clicks===0&&t.orders>0){
-  messages.push("クリック数が0なのに売上件数があります。CSVの内容を確認してください。");
- }
- if(t.reward<0||t.sales<0||t.clicks<0||t.orders<0){
-  messages.push("マイナスの数値が含まれています。CSVの内容を確認してください。");
- }
-
- if(history.length){
-  const old=history[0].totals;
-  const checks=[
-   ["成果報酬",old.reward,t.reward],
-   ["売上金額",old.sales,t.sales],
-   ["クリック数",old.clicks,t.clicks],
-   ["売上件数",old.orders,t.orders]
-  ];
-
-  for(const [name,before,now] of checks){
+ if(old){
+  for(const k of ["reward","sales","clicks","orders"]){
+   const before=old.totals[k],now=report.totals[k];
    if(before>0){
-    const change=(now-before)/before*100;
-    if(Math.abs(change)>=50){
-     messages.push(`${name}が前回保存データから${change>0?"約"+Math.round(change)+"%増加":"約"+Math.abs(Math.round(change))+"%減少"}しています。`);
-    }
+    const pct=(now-before)/before*100;
+    if(Math.abs(pct)>=50)messages.push(
+     `${k}：前回比 ${pct>0?"+":""}${pct.toFixed(1)}%`
+    );
    }
   }
- }else{
-  messages.push("比較できる過去データがまだありません。次回のCSV読み込みから比較できます。");
- }
+ }else messages.push("比較できる過去データがありません。");
+ if(report.totals.clicks===0&&report.totals.orders>0)messages.push("クリック数と売上件数の整合性を確認してください。");
+ const p=document.createElement("p");
+ p.textContent=messages.length?messages.join("\n"):"大きな変化は検出されませんでした。";
+ box.append(p);
+}
 
- const box=document.getElementById("comparison");
- box.replaceChildren();
-
- if(messages.length){
-  messages.forEach(m=>{
-   const div=document.createElement("div");
-   div.className="alert";
-   div.textContent="⚠️ "+m;
-   box.appendChild(div);
-  });
- }else{
-  const div=document.createElement("div");
-  div.className="good";
-  div.textContent="目立った異常や大きな変化は検出されませんでした。";
-  box.appendChild(div);
- }
-
- const note=document.createElement("p");
- note.className="notice";
- note.textContent="※前回保存データとの単純比較です。期間の長さが違う場合などは、異常とは限りません。";
- box.appendChild(note);
+function drawChart(){
+ const canvas=$("chart"),ctx=canvas.getContext("2d");
+ const list=history().slice().reverse();
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ if(!list.length)return;
+ const max=Math.max(1,...list.map(x=>x.totals.reward));
+ const width=canvas.width/list.length;
+ list.forEach((x,i)=>{
+  const h=x.totals.reward/max*175;
+  ctx.fillStyle="#3978e8";
+  ctx.fillRect(i*width+width*.15,205-h,width*.65,h);
+  ctx.fillStyle="#e8edf5";
+  ctx.font="12px sans-serif";
+  ctx.fillText(String(x.reportTitle).slice(0,10),i*width+3,230);
+ });
 }
 
 function renderHistory(){
- const account=document.getElementById("account").value;
- const list=getHistory()
-  .filter(x=>x.account===account)
-  .sort((a,b)=>b.importedAt-a.importedAt);
-
- const box=document.getElementById("history");
- box.replaceChildren();
-
- if(!list.length){
-  const p=document.createElement("p");
-  p.className="notice";
-  p.textContent="このアカウントの保存データはありません。";
-  box.appendChild(p);
-  return;
- }
-
- for(const item of list){
-  const div=document.createElement("div");
-  div.className="historyItem";
-
+ const box=$("history");box.replaceChildren();
+ history().forEach(item=>{
+  const div=document.createElement("div");div.className="item";
   const title=document.createElement("strong");
-  title.textContent=item.reportTitle||"期間不明";
-  div.appendChild(title);
-
-  const info=document.createElement("p");
-  info.className="notice";
-  info.textContent=
-   "成果報酬："+yen(item.totals.reward)+
-   " ／ 売上："+yen(item.totals.sales)+
-   " ／ クリック："+item.totals.clicks+
-   " ／ 読込："+new Date(item.importedAt).toLocaleString("ja-JP");
-  div.appendChild(info);
-
-  const button=document.createElement("button");
-  button.textContent="このデータを表示";
-  button.addEventListener("click",()=>{
-   renderDashboard(item);
-   show("storageStatus","保存データを表示しました。");
-  });
-  div.appendChild(button);
-  box.appendChild(div);
- }
+  title.textContent=item.reportTitle+" ／ "+yen(item.totals.reward);
+  div.append(title);
+  const row=document.createElement("div");row.className="row";
+  const load=document.createElement("button");load.textContent="表示";
+  load.onclick=()=>render(item);
+  const del=document.createElement("button");del.textContent="削除";del.className="danger";
+  del.onclick=()=>{
+   if(!confirm("この保存データを削除しますか？"))return;
+   write(KEY,read(KEY).filter(x=>x.id!==item.id));
+   updateAccount();
+  };
+  row.append(load,del);div.append(row);box.append(div);
+ });
+ if(!box.children.length)box.textContent="保存データはありません。";
 }
 
 function updateAccount(){
- const account=document.getElementById("account").value;
- show("accountStatus",account==="family"?
-  "家族の実績を表示・保存します。":
-  "自分の実績を表示・保存します。");
-
- clearDashboard();
- renderHistory();
-
- const latest=getHistory()
-  .filter(x=>x.account===account)
-  .sort((a,b)=>b.importedAt-a.importedAt)[0];
-
- if(latest)renderDashboard(latest);
+ current=null;
+ $("accountInfo").textContent=account()==="family"
+ ?"あなたが商品を紹介して発生した成果を管理します。購入者が家族でも、紹介者はあなたです。"
+ :"その他の紹介成果を管理します。";
+ const latest=history()[0];
+ if(latest)render(latest);
+ else{
+  ["sales","reward","clicks","orders","rpc","cvr","achievement"].forEach(id=>$(id).textContent="—");
+  $("shopRows").innerHTML="<tr><td colspan='5'>CSVを読み込んでください。</td></tr>";
+  renderHistory();drawChart();renderGoal();
+ }
 }
+$("account").addEventListener("change",updateAccount);
 
-document.getElementById("account").addEventListener("change",updateAccount);
-
-document.getElementById("csvFile").addEventListener("change",async e=>{
- const file=e.target.files[0];
- if(!file)return;
-
- const account=document.getElementById("account").value;
- show("fileName",file.name);
- show("status","CSVを読み込んでいます…");
- document.getElementById("analyzeButton").disabled=true;
- show("aiStatus","");
- show("analysis","");
-
+$("csvFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];if(!file)return;
+ $("fileName").textContent=file.name;
+ $("status").textContent="読み込み中...";
  try{
   const rows=parseCSV(await file.text());
-  const headerIndex=rows.findIndex(r=>r.some(c=>c.trim()==="ショップ名"));
-  if(headerIndex<0)throw new Error("「ショップ名」の列が見つかりません。");
-
-  const headers=rows[headerIndex].map(x=>x.trim());
-  const index={
-   shop:headers.indexOf("ショップ名"),
-   reward:headers.indexOf("成果報酬"),
-   clicks:headers.indexOf("クリック数"),
-   orders:headers.indexOf("売上件数"),
-   sales:headers.indexOf("売上金額")
+  const hi=rows.findIndex(r=>r.some(c=>c.trim()==="ショップ名"));
+  if(hi<0)throw Error("ショップ名の列が見つかりません。");
+  const h=rows[hi].map(x=>x.trim());
+  const ix={
+   name:h.indexOf("ショップ名"),reward:h.indexOf("成果報酬"),
+   clicks:h.indexOf("クリック数"),orders:h.indexOf("売上件数"),
+   sales:h.indexOf("売上金額")
   };
-
-  const missing=Object.entries(index).filter(([k,v])=>v<0).map(([k])=>k);
-  if(missing.length)throw new Error("必要な列がありません："+missing.join("、"));
-
+  if(Object.values(ix).some(x=>x<0))throw Error("必要なCSV列がありません。");
   const shops={};
-  const totals={reward:0,clicks:0,orders:0,sales:0};
-
-  for(const r of rows.slice(headerIndex+1)){
-   const name=(r[index.shop]||"").trim();
-   if(!name||name==="shop_name")continue;
-
-   const p={
-    name,
-    reward:number(r[index.reward]),
-    clicks:number(r[index.clicks]),
-    orders:number(r[index.orders]),
-    sales:number(r[index.sales])
-   };
-
+  rows.slice(hi+1).forEach(r=>{
+   const name=(r[ix.name]||"").trim();
+   if(!name||name==="shop_name")return;
+   const p={name,reward:number(r[ix.reward]),clicks:number(r[ix.clicks]),orders:number(r[ix.orders]),sales:number(r[ix.sales])};
    if(!shops[name])shops[name]={...p};
-   else{
-    shops[name].reward+=p.reward;
-    shops[name].clicks+=p.clicks;
-    shops[name].orders+=p.orders;
-    shops[name].sales+=p.sales;
-   }
-
-   totals.reward+=p.reward;
-   totals.clicks+=p.clicks;
-   totals.orders+=p.orders;
-   totals.sales+=p.sales;
-  }
-
-  const list=Object.values(shops).sort((a,b)=>b.reward-a.reward);
-  if(!list.length)throw new Error("ショップ別のデータ行が見つかりません。");
-
-  const reportTitle=rows.slice(0,headerIndex).flat().join(" ").trim()||file.name;
-  const history=getHistory();
-
-  const report={
-   id:account+"_"+reportTitle,
-   account,
-   reportTitle,
-   importedAt:Date.now(),
-   fileName:file.name,
-   totals,
-   shops:list
-  };
-
-  // 同じアカウント・同じ期間のデータは上書きして二重登録を防止
-  const existingIndex=history.findIndex(x=>
-   x.account===account&&x.reportTitle===reportTitle
-  );
-
-  if(existingIndex>=0)history.splice(existingIndex,1);
-  history.push(report);
-  saveHistory(history);
-
-  renderDashboard(report);
-  renderHistory();
-
-  show("status",`読み込み・保存成功！ ${list.length}ショップを集計しました。`);
-  show("storageStatus","このブラウザに保存しました。");
-
- }catch(err){
-  show("status","読み込みエラー："+err.message);
- }
-});
-
-document.getElementById("analyzeButton").addEventListener("click",async()=>{
- if(!summary)return;
-
- const btn=document.getElementById("analyzeButton");
- btn.disabled=true;
- show("aiStatus","Geminiが分析中です…");
- show("analysis","");
-
- try{
-  const response=await fetch(WORKER_URL,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({data:summary})
+   else for(const k of ["reward","clicks","orders","sales"])shops[name][k]+=p[k];
   });
-
-  const result=await response.json();
-  if(!response.ok)throw new Error(result.detail||result.error||"APIエラー");
-  if(!result.success||!result.analysis)throw new Error("AIの回答がありません。");
-
-  show("analysis",result.analysis);
-  show("aiStatus","分析完了！");
- }catch(err){
-  show("aiStatus","エラー："+err.message);
- }finally{
-  btn.disabled=false;
- }
+  const list=Object.values(shops).sort((a,b)=>b.reward-a.reward);
+  if(!list.length)throw Error("ショップデータがありません。");
+  const title=rows.slice(0,hi).flat().join(" ").trim()||file.name;
+  const report={
+   id:account()+"_"+title,account:account(),reportTitle:title,
+   importedAt:Date.now(),fileName:file.name,
+   shops:list,totals:totals(list)
+  };
+  const all=read(KEY);
+  const idx=all.findIndex(x=>x.id===report.id);
+  if(idx>=0)all.splice(idx,1);
+  all.push(report);write(KEY,all);
+  render(report);
+  $("status").textContent="読み込み・保存成功！ "+list.length+"ショップ";
+  $("storageStatus").textContent="データを保存しました。";
+ }catch(err){$("status").textContent="エラー："+err.message}
 });
 
-document.getElementById("exportButton").addEventListener("click",()=>{
- const data=getHistory();
- if(!data.length){
-  show("storageStatus","バックアップするデータがありません。");
-  return;
- }
+async function ai(action,data,target){
+ const box=$(target);box.textContent="AIが分析中です...";
+ try{
+  const res=await fetch(API,{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({action,data})
+  });
+  const result=await res.json();
+  if(!res.ok||!result.success)throw Error(result.error||"AIエラー");
+  box.textContent=result.analysis;
+ }catch(e){box.textContent="エラー："+e.message}
+}
 
+document.querySelectorAll("[data-ai]").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  const action=btn.dataset.ai;
+  const report=currentSummary()||{message:"まだCSV実績がありません。"};
+  const data={
+   report,
+   goal:Number(localStorage.getItem(GOALKEY)||10000),
+   posts:read(POSTKEY),
+   products:read(PRICEKEY)
+  };
+  const inputs={
+   research:{genre:$("researchGenre").value,conditions:$("researchCondition").value},
+   compare:{products:$("compareInput").value},
+   strategy:{},
+   genre:{conditions:$("genreCondition").value},
+   caption:{product:$("captionProduct").value,features:$("captionFeatures").value},
+   weekly:{history:history()},
+   keywords:{keyword:$("keywordInput").value},
+   forecast:{history:history()}
+  };
+  const targets={
+   research:"researchResult",compare:"compareResult",
+   strategy:"strategyResult",genre:"genreResult",
+   caption:"captionResult",weekly:"weeklyResult",
+   keywords:"keywordResult",forecast:"forecastResult"
+  };
+  ai(action,{...data,...inputs[action]},targets[action]);
+ });
+});
+
+function posts(){return read(POSTKEY)}
+function renderPosts(){
+ const box=$("postList");box.replaceChildren();
+ posts().sort((a,b)=>b.date.localeCompare(a.date)).forEach(p=>{
+  const div=document.createElement("div");div.className="item";
+  const title=document.createElement("strong");title.textContent=p.date+"："+p.name;
+  const info=document.createElement("p");info.textContent=p.genre+" ／ "+p.url;
+  const edit=document.createElement("button");edit.textContent="成果を記録";
+  edit.onclick=()=>{
+   const clicks=prompt("この投稿のクリック数（任意）",p.clicks||"");
+   if(clicks===null)return;
+   const orders=prompt("この投稿の売上件数（任意）",p.orders||"");
+   if(orders===null)return;
+   const reward=prompt("この投稿の成果報酬（円・任意）",p.reward||"");
+   if(reward===null)return;
+   p.clicks=number(clicks);p.orders=number(orders);p.reward=number(reward);
+   write(POSTKEY,posts());renderPosts();renderPostAnalysis();
+  };
+  const del=document.createElement("button");del.textContent="削除";del.className="danger";
+  del.onclick=()=>{write(POSTKEY,posts().filter(x=>x.id!==p.id));renderPosts();renderPostAnalysis()};
+  div.append(title,info,edit,del);box.append(div);
+ });
+}
+$("savePost").onclick=()=>{
+ const name=$("postName").value.trim();if(!name){alert("商品名を入力してください。");return}
+ const list=posts();
+ list.push({id:Date.now(),date:$("postDate").value||new Date().toISOString().slice(0,10),name,url:$("postUrl").value,genre:$("postGenre").value,caption:$("postCaption").value});
+ write(POSTKEY,list);renderPosts();
+ ["postName","postUrl","postGenre","postCaption"].forEach(id=>$(id).value="");
+};
+function renderPostAnalysis(){
+ const list=posts();const box=$("postAnalysis");
+ const total=list.reduce((a,p)=>a+(p.reward||0),0);
+ box.textContent="記録投稿数："+list.length+"件 ／ 手動記録した投稿報酬合計："+yen(total);
+ renderPosts();
+}
+
+function prices(){return read(PRICEKEY)}
+$("savePrice").onclick=()=>{
+ const name=$("priceName").value.trim(),value=number($("priceValue").value);
+ if(!name||value<=0){alert("商品名と有効な価格を入力してください。");return}
+ const list=prices();
+ list.push({name,value,url:$("priceUrl").value,date:Date.now()});
+ write(PRICEKEY,list);renderPrices();
+ $("priceValue").value="";
+};
+function renderPrices(){
+ const box=$("priceList");box.replaceChildren();
+ prices().slice().reverse().forEach(p=>{
+  const div=document.createElement("div");div.className="item";
+  div.textContent=p.name+"："+yen(p.value)+" ／ "+new Date(p.date).toLocaleDateString("ja-JP");
+  box.append(div);
+ });
+}
+
+$("saveGoal").onclick=()=>{
+ const value=number($("goal").value);
+ if(value<=0){alert("目標金額を入力してください。");return}
+ localStorage.setItem(GOALKEY,value);renderGoal();updateAccount();
+};
+function renderGoal(){
+ const goal=number(localStorage.getItem(GOALKEY)||10000);
+ $("goal").value=goal;
+ const reward=current?.totals.reward||0;
+ const remain=Math.max(0,goal-reward);
+ const pct=reward/goal*100;
+ $("goalResult").textContent=
+ "目標："+yen(goal)+"\n現在："+yen(reward)+
+ "\n残り："+yen(remain)+"\n達成率："+pct.toFixed(1)+"%";
+}
+
+$("exportButton").onclick=()=>{
+ const data={history:read(KEY),posts:posts(),prices:prices(),goal:localStorage.getItem(GOALKEY)};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="rakuten-affiliate-backup.json";
- a.click();
+ const a=document.createElement("a");a.href=url;a.download="rakuten-room-backup.json";a.click();
  URL.revokeObjectURL(url);
- show("storageStatus","バックアップファイルを作成しました。");
+ $("storageStatus").textContent="バックアップを作成しました。";
+};
+$("restoreFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(!confirm("現在の保存データにバックアップ内容を追加しますか？"))return;
+  if(Array.isArray(data.history)){
+   const merged=read(KEY);
+   data.history.forEach(x=>{
+    const i=merged.findIndex(y=>y.id===x.id);
+    if(i>=0)merged[i]=x;else merged.push(x);
+   });
+   write(KEY,merged);
+  }
+  if(Array.isArray(data.posts))write(POSTKEY,[...posts(),...data.posts.filter(x=>!posts().some(y=>y.id===x.id))]);
+  if(Array.isArray(data.prices))write(PRICEKEY,[...prices(),...data.prices]);
+  if(data.goal)localStorage.setItem(GOALKEY,data.goal);
+  updateAccount();renderPrices();renderPosts();renderGoal();
+  $("storageStatus").textContent="復元しました。";
+ }catch(err){$("storageStatus").textContent="復元エラー："+err.message}
 });
 
-updateAccount();
+document.querySelectorAll(".tabs button").forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  btn.classList.add("active");$(btn.dataset.page).classList.add("active");
+ };
+});
+
+$("postDate").value=new Date().toISOString().slice(0,10);
+updateAccount();renderPrices();renderPosts();renderGoal();
 </script>
 </body>
 </html>
