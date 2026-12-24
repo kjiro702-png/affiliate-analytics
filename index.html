@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -39,6 +38,11 @@ a{color:#83b4ff;overflow-wrap:anywhere}
 .notice{padding:10px;background:#203b32;border-radius:9px;margin:8px 0}
 .danger{background:#773c3c}
 @media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}h1{font-size:21px}.metric strong{font-size:17px}}
+
+.product-tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.product-table{min-width:760px}
+.product-table td{vertical-align:top}
+@media(max-width:650px){.product-tools{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -132,6 +136,39 @@ a{color:#83b4ff;overflow-wrap:anywhere}
 
 <section class="page" id="products">
 <div class="panel">
+<h2>Cloudflare保存済み商品履歴</h2>
+<p class="muted">Pythonから同期した商品履歴を表示します。ログイン用パスワードはCloudflare WorkerのSecretに設定したものを入力してください。</p>
+<div class="row">
+  <input id="dashboardPassword" type="password" autocomplete="current-password" placeholder="ダッシュボード用パスワード">
+  <button id="dashboardLogin">ログインして商品を読み込む</button>
+</div>
+<p id="dashboardStatus" class="muted">未ログインです。同期用トークンはこの画面に保存しません。</p>
+<div class="grid">
+  <div class="metric"><small>登録商品数</small><strong id="dbProductCount">—</strong></div>
+  <div class="metric"><small>平均評価</small><strong id="dbAverageRating">—</strong></div>
+  <div class="metric"><small>レビュー合計</small><strong id="dbTotalReviews">—</strong></div>
+  <div class="metric"><small>平均価格</small><strong id="dbAveragePrice">—</strong></div>
+</div>
+<div class="product-tools">
+  <input id="productSearch" placeholder="商品名・キーワードで検索">
+  <select id="productCategory"><option value="">すべてのジャンル</option></select>
+  <select id="productSort">
+    <option value="recent">新しい順</option>
+    <option value="rating">評価が高い順</option>
+    <option value="reviews">レビュー数が多い順</option>
+    <option value="priceLow">価格が安い順</option>
+    <option value="priceHigh">価格が高い順</option>
+  </select>
+</div>
+<p id="productResultCount" class="muted">商品データはまだ読み込まれていません。</p>
+<div class="tablewrap">
+  <table class="product-table">
+    <thead><tr><th>商品名</th><th>ジャンル</th><th>価格</th><th>評価</th><th>レビュー</th><th>記録日</th></tr></thead>
+    <tbody id="dbProductRows"><tr><td colspan="6">ログインしてください。</td></tr></tbody>
+  </table>
+</div>
+</div>
+<div class="panel">
 <h2>商品リサーチAI</h2>
 <label>探したいジャンル</label>
 <input id="researchGenre" placeholder="例：収納用品、日用品">
@@ -140,20 +177,19 @@ a{color:#83b4ff;overflow-wrap:anywhere}
 <button data-ai="research">商品候補をリサーチ</button>
 <div id="researchResult" class="result"></div>
 </div>
-
 <div class="panel">
 <h2>商品比較AI</h2>
-<textarea id="compareInput" placeholder="商品名・価格・評価・レビュー数などを商品ごとに入力"></textarea>
+<label>比較する商品</label>
+<textarea id="compareProducts" placeholder="商品名や特徴を入力"></textarea>
 <button data-ai="compare">商品を比較する</button>
 <div id="compareResult" class="result"></div>
 </div>
 
 <div class="panel">
-<h2>価格・セール記録</h2>
-<p class="muted">価格を定期的に記録し、過去の入力価格と比較します。自動価格監視ではありません。</p>
-<input id="priceName" placeholder="商品名">
-<input id="priceValue" type="number" placeholder="現在価格（円）">
-<input id="priceUrl" placeholder="商品URL">
+<h2>価格・セール検知</h2>
+<p class="muted">商品価格の変化を記録して比較する機能です。</p>
+<label>商品名</label><input id="priceName" placeholder="商品名">
+<label>現在価格</label><input id="priceValue" type="number" placeholder="価格（円）">
 <button id="savePrice">価格を記録</button>
 <div id="priceList"></div>
 </div>
@@ -162,22 +198,24 @@ a{color:#83b4ff;overflow-wrap:anywhere}
 <section class="page" id="ai">
 <div class="panel">
 <h2>AI作戦会議</h2>
-<p class="muted">現在の実績をもとに、次の行動を考えます。</p>
-<button data-ai="strategy">AI作戦会議を開始</button>
+<p class="muted">現在の成果データや商品履歴を参考に、次の投稿戦略を考えます。</p>
+<button data-ai="strategy">売上改善作戦を考える</button>
 <div id="strategyResult" class="result"></div>
 </div>
 
 <div class="panel">
 <h2>ジャンル発掘AI</h2>
-<input id="genreCondition" placeholder="興味のあるジャンル・条件">
-<button data-ai="genre">おすすめジャンルを探す</button>
+<label>注目したい市場・条件</label>
+<textarea id="genreCondition" placeholder="例：幅広い人に需要がある、季節商品など"></textarea>
+<button data-ai="genre">売れ筋ジャンルを探す</button>
 <div id="genreResult" class="result"></div>
 </div>
 
 <div class="panel">
-<h2>投稿文自動生成</h2>
-<input id="captionProduct" placeholder="商品名">
-<textarea id="captionFeatures" placeholder="確認できている商品の特徴・価格・レビュー情報"></textarea>
+<h2>投稿文生成AI</h2>
+<label>商品名</label><input id="captionName" placeholder="商品名">
+<label>確認できている商品情報</label><textarea id="captionFacts" placeholder="価格、素材、サイズ、レビューなど"></textarea>
+<label>商品URL</label><input id="captionUrl" placeholder="楽天市場の商品URL">
 <button data-ai="caption">投稿文を生成</button>
 <div id="captionResult" class="result"></div>
 </div>
@@ -190,8 +228,9 @@ a{color:#83b4ff;overflow-wrap:anywhere}
 
 <div class="panel">
 <h2>キーワード分析</h2>
-<input id="keywordInput" placeholder="商品名・ジャンル">
-<button data-ai="keywords">キーワードを提案</button>
+<label>商品ジャンル・キーワード</label>
+<input id="keywordInput" placeholder="例：キッチン収納">
+<button data-ai="keywords">キーワードを分析</button>
 <div id="keywordResult" class="result"></div>
 </div>
 </section>
@@ -200,385 +239,484 @@ a{color:#83b4ff;overflow-wrap:anywhere}
 <div class="panel">
 <h2>目標達成シミュレーション</h2>
 <label>月間報酬目標（円）</label>
-<input type="number" id="goal" value="10000">
-<button id="saveGoal">目標を保存</button>
+<input type="number" id="goalReward" value="10000">
+<label>現在の月間報酬（円）</label>
+<input type="number" id="currentReward" value="0">
+<label>月間クリック数</label>
+<input type="number" id="goalClicks" value="1000">
+<label>クリックから購入への割合（％）</label>
+<input type="number" id="goalCVR" value="2">
+<button id="calculateGoal">シミュレーション</button>
 <div id="goalResult" class="result"></div>
 </div>
 
 <div class="panel">
 <h2>売上予測AI</h2>
-<button data-ai="forecast">現在の実績から予測する</button>
+<p class="muted">読み込んだ成果データと目標をもとに、今後の見通しを分析します。</p>
+<button data-ai="forecast">売上を予測する</button>
 <div id="forecastResult" class="result"></div>
 </div>
 </section>
 
 <section class="page" id="data">
 <div class="panel">
-<h2>保存データ</h2>
-<div id="history"></div>
-</div>
-
-<div class="panel">
-<h2>バックアップ・復元</h2>
-<button id="exportButton">JSONバックアップを保存</button>
-<label class="filebutton" for="restoreFile">バックアップを復元</label>
-<input id="restoreFile" type="file" accept=".json,application/json">
-<p id="storageStatus" class="muted"></p>
+<h2>データ管理</h2>
+<button id="exportData">バックアップをダウンロード</button>
+<label class="filebutton" for="importData">バックアップを復元</label>
+<input type="file" id="importData" accept=".json,application/json">
+<button id="clearData" class="danger">ローカルデータを削除</button>
+<p class="muted">バックアップには、このブラウザに保存されているデータが含まれます。Cloudflare上のデータは削除されません。</p>
 </div>
 </section>
 
 <script>
-const API="https://affiliate-analytics-api.kjiro702.workers.dev/";
-const KEY="rakutenAffiliateHistoryV1";
-const POSTKEY="rakutenRoomPostsV1";
-const PRICEKEY="rakutenRoomPricesV1";
-const GOALKEY="rakutenRoomGoalV1";
+"use strict";
 
-let current=null;
-
+const API="https://affiliate-analytics-api.kjiro702.workers.dev";
 const $=id=>document.getElementById(id);
-const yen=n=>"¥"+Math.round(Number(n)||0).toLocaleString("ja-JP");
-const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]")}catch{return []}};
-const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-const account=()=>$("account").value;
 
-function number(v){
- const n=Number(String(v||"").replace(/[￥¥,\s円%]/g,""));
- return Number.isFinite(n)?n:0;
+let csvData=[];
+let shopData=[];
+let dashboardToken=null;
+let dbProducts=[];
+let currentSummary={};
+let posts=JSON.parse(localStorage.getItem("room_posts")||"[]");
+let prices=JSON.parse(localStorage.getItem("room_prices")||"[]");
+
+function yen(n){
+  return "¥"+Math.round(Number(n)||0).toLocaleString("ja-JP");
 }
-
-function parseCSV(text){
- text=text.replace(/^\uFEFF/,"");
- const rows=[];let row=[],cell="",quoted=false;
- for(let i=0;i<text.length;i++){
-  const c=text[i],next=text[i+1];
-  if(c==='"'){
-   if(quoted&&next==='"'){cell+='"';i++}
-   else quoted=!quoted;
-  }else if(c===","&&!quoted){row.push(cell);cell=""}
-  else if((c==="\n"||c==="\r")&&!quoted){
-   if(c==="\r"&&next==="\n")i++;
-   row.push(cell);cell="";
-   if(row.some(x=>x.trim()))rows.push(row);
-   row=[];
-  }else cell+=c;
- }
- row.push(cell);if(row.some(x=>x.trim()))rows.push(row);
- return rows;
+function num(n){
+  return (Number(n)||0).toLocaleString("ja-JP");
 }
-
-function totals(list){
- return list.reduce((a,p)=>{
-  a.reward+=p.reward;a.sales+=p.sales;
-  a.clicks+=p.clicks;a.orders+=p.orders;return a;
- },{reward:0,sales:0,clicks:0,orders:0});
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
 }
-
-function history(){
- return read(KEY).filter(x=>x.account===account())
- .sort((a,b)=>b.importedAt-a.importedAt);
+function saveLocal(){
+  localStorage.setItem("room_posts",JSON.stringify(posts));
+  localStorage.setItem("room_prices",JSON.stringify(prices));
 }
-
-function currentSummary(){
- return current?{
-  account:account()==="family"?"自分の紹介成果":"その他の紹介成果",
-  reportTitle:current.reportTitle,
-  totals:current.totals,
-  shops:current.shops.slice(0,100)
- }:null;
+function setResult(id,value){
+  if($(id)) $(id).textContent=value||"";
 }
-
-function render(report){
- current=report;
- const t=report.totals;
- $("sales").textContent=yen(t.sales);
- $("reward").textContent=yen(t.reward);
- $("clicks").textContent=t.clicks.toLocaleString();
- $("orders").textContent=t.orders.toLocaleString();
- $("rpc").textContent=t.clicks?(t.reward/t.clicks).toFixed(2)+"円":"—";
- $("cvr").textContent=t.clicks?(t.orders/t.clicks*100).toFixed(2)+"%":"—";
- $("months").textContent=history().length;
- $("achievement").textContent=(t.reward/Math.max(1,Number(localStorage.getItem(GOALKEY)||10000))*100).toFixed(1)+"%";
-
- $("shopRows").replaceChildren();
- report.shops.forEach(p=>{
-  const tr=document.createElement("tr");
-  [p.name,yen(p.reward),p.clicks,p.orders,yen(p.sales)].forEach(v=>{
-   const td=document.createElement("td");td.textContent=v;tr.append(td);
-  });
-  $("shopRows").append(tr);
- });
- detect(report);drawChart();renderHistory();renderPostAnalysis();renderGoal();
-}
-
-function detect(report){
- const old=history().filter(x=>x.id!==report.id)[0];
- const box=$("comparison");box.replaceChildren();
- const messages=[];
- if(old){
-  for(const k of ["reward","sales","clicks","orders"]){
-   const before=old.totals[k],now=report.totals[k];
-   if(before>0){
-    const pct=(now-before)/before*100;
-    if(Math.abs(pct)>=50)messages.push(
-     `${k}：前回比 ${pct>0?"+":""}${pct.toFixed(1)}%`
-    );
-   }
-  }
- }else messages.push("比較できる過去データがありません。");
- if(report.totals.clicks===0&&report.totals.orders>0)messages.push("クリック数と売上件数の整合性を確認してください。");
- const p=document.createElement("p");
- p.textContent=messages.length?messages.join("\n"):"大きな変化は検出されませんでした。";
- box.append(p);
-}
-
-function drawChart(){
- const canvas=$("chart"),ctx=canvas.getContext("2d");
- const list=history().slice().reverse();
- ctx.clearRect(0,0,canvas.width,canvas.height);
- if(!list.length)return;
- const max=Math.max(1,...list.map(x=>x.totals.reward));
- const width=canvas.width/list.length;
- list.forEach((x,i)=>{
-  const h=x.totals.reward/max*175;
-  ctx.fillStyle="#3978e8";
-  ctx.fillRect(i*width+width*.15,205-h,width*.65,h);
-  ctx.fillStyle="#e8edf5";
-  ctx.font="12px sans-serif";
-  ctx.fillText(String(x.reportTitle).slice(0,10),i*width+3,230);
- });
-}
-
-function renderHistory(){
- const box=$("history");box.replaceChildren();
- history().forEach(item=>{
-  const div=document.createElement("div");div.className="item";
-  const title=document.createElement("strong");
-  title.textContent=item.reportTitle+" ／ "+yen(item.totals.reward);
-  div.append(title);
-  const row=document.createElement("div");row.className="row";
-  const load=document.createElement("button");load.textContent="表示";
-  load.onclick=()=>render(item);
-  const del=document.createElement("button");del.textContent="削除";del.className="danger";
-  del.onclick=()=>{
-   if(!confirm("この保存データを削除しますか？"))return;
-   write(KEY,read(KEY).filter(x=>x.id!==item.id));
-   updateAccount();
-  };
-  row.append(load,del);div.append(row);box.append(div);
- });
- if(!box.children.length)box.textContent="保存データはありません。";
-}
-
-function updateAccount(){
- current=null;
- $("accountInfo").textContent=account()==="family"
- ?"あなたが商品を紹介して発生した成果を管理します。購入者が家族でも、紹介者はあなたです。"
- :"その他の紹介成果を管理します。";
- const latest=history()[0];
- if(latest)render(latest);
- else{
-  ["sales","reward","clicks","orders","rpc","cvr","achievement"].forEach(id=>$(id).textContent="—");
-  $("shopRows").innerHTML="<tr><td colspan='5'>CSVを読み込んでください。</td></tr>";
-  renderHistory();drawChart();renderGoal();
- }
-}
-$("account").addEventListener("change",updateAccount);
-
-$("csvFile").addEventListener("change",async e=>{
- const file=e.target.files[0];if(!file)return;
- $("fileName").textContent=file.name;
- $("status").textContent="読み込み中...";
- try{
-  const rows=parseCSV(await file.text());
-  const hi=rows.findIndex(r=>r.some(c=>c.trim()==="ショップ名"));
-  if(hi<0)throw Error("ショップ名の列が見つかりません。");
-  const h=rows[hi].map(x=>x.trim());
-  const ix={
-   name:h.indexOf("ショップ名"),reward:h.indexOf("成果報酬"),
-   clicks:h.indexOf("クリック数"),orders:h.indexOf("売上件数"),
-   sales:h.indexOf("売上金額")
-  };
-  if(Object.values(ix).some(x=>x<0))throw Error("必要なCSV列がありません。");
-  const shops={};
-  rows.slice(hi+1).forEach(r=>{
-   const name=(r[ix.name]||"").trim();
-   if(!name||name==="shop_name")return;
-   const p={name,reward:number(r[ix.reward]),clicks:number(r[ix.clicks]),orders:number(r[ix.orders]),sales:number(r[ix.sales])};
-   if(!shops[name])shops[name]={...p};
-   else for(const k of ["reward","clicks","orders","sales"])shops[name][k]+=p[k];
-  });
-  const list=Object.values(shops).sort((a,b)=>b.reward-a.reward);
-  if(!list.length)throw Error("ショップデータがありません。");
-  const title=rows.slice(0,hi).flat().join(" ").trim()||file.name;
-  const report={
-   id:account()+"_"+title,account:account(),reportTitle:title,
-   importedAt:Date.now(),fileName:file.name,
-   shops:list,totals:totals(list)
-  };
-  const all=read(KEY);
-  const idx=all.findIndex(x=>x.id===report.id);
-  if(idx>=0)all.splice(idx,1);
-  all.push(report);write(KEY,all);
-  render(report);
-  $("status").textContent="読み込み・保存成功！ "+list.length+"ショップ";
-  $("storageStatus").textContent="データを保存しました。";
- }catch(err){$("status").textContent="エラー："+err.message}
-});
-
-async function ai(action,data,target){
- const box=$(target);box.textContent="AIが分析中です...";
- try{
-  const res=await fetch(API,{
-   method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({action,data})
-  });
-  const result=await res.json();
-  if(!res.ok||!result.success)throw Error(result.error||"AIエラー");
-  box.textContent=result.analysis;
- }catch(e){box.textContent="エラー："+e.message}
-}
-
-document.querySelectorAll("[data-ai]").forEach(btn=>{
- btn.addEventListener("click",()=>{
-  const action=btn.dataset.ai;
-  const report=currentSummary()||{message:"まだCSV実績がありません。"};
-  const data={
-   report,
-   goal:Number(localStorage.getItem(GOALKEY)||10000),
-   posts:read(POSTKEY),
-   products:read(PRICEKEY)
-  };
-  const inputs={
-   research:{genre:$("researchGenre").value,conditions:$("researchCondition").value},
-   compare:{products:$("compareInput").value},
-   strategy:{},
-   genre:{conditions:$("genreCondition").value},
-   caption:{product:$("captionProduct").value,features:$("captionFeatures").value},
-   weekly:{history:history()},
-   keywords:{keyword:$("keywordInput").value},
-   forecast:{history:history()}
-  };
-  const targets={
-   research:"researchResult",compare:"compareResult",
-   strategy:"strategyResult",genre:"genreResult",
-   caption:"captionResult",weekly:"weeklyResult",
-   keywords:"keywordResult",forecast:"forecastResult"
-  };
-  ai(action,{...data,...inputs[action]},targets[action]);
- });
-});
-
-function posts(){return read(POSTKEY)}
-function renderPosts(){
- const box=$("postList");box.replaceChildren();
- posts().sort((a,b)=>b.date.localeCompare(a.date)).forEach(p=>{
-  const div=document.createElement("div");div.className="item";
-  const title=document.createElement("strong");title.textContent=p.date+"："+p.name;
-  const info=document.createElement("p");info.textContent=p.genre+" ／ "+p.url;
-  const edit=document.createElement("button");edit.textContent="成果を記録";
-  edit.onclick=()=>{
-   const clicks=prompt("この投稿のクリック数（任意）",p.clicks||"");
-   if(clicks===null)return;
-   const orders=prompt("この投稿の売上件数（任意）",p.orders||"");
-   if(orders===null)return;
-   const reward=prompt("この投稿の成果報酬（円・任意）",p.reward||"");
-   if(reward===null)return;
-   p.clicks=number(clicks);p.orders=number(orders);p.reward=number(reward);
-   write(POSTKEY,posts());renderPosts();renderPostAnalysis();
-  };
-  const del=document.createElement("button");del.textContent="削除";del.className="danger";
-  del.onclick=()=>{write(POSTKEY,posts().filter(x=>x.id!==p.id));renderPosts();renderPostAnalysis()};
-  div.append(title,info,edit,del);box.append(div);
- });
-}
-$("savePost").onclick=()=>{
- const name=$("postName").value.trim();if(!name){alert("商品名を入力してください。");return}
- const list=posts();
- list.push({id:Date.now(),date:$("postDate").value||new Date().toISOString().slice(0,10),name,url:$("postUrl").value,genre:$("postGenre").value,caption:$("postCaption").value});
- write(POSTKEY,list);renderPosts();
- ["postName","postUrl","postGenre","postCaption"].forEach(id=>$(id).value="");
-};
-function renderPostAnalysis(){
- const list=posts();const box=$("postAnalysis");
- const total=list.reduce((a,p)=>a+(p.reward||0),0);
- box.textContent="記録投稿数："+list.length+"件 ／ 手動記録した投稿報酬合計："+yen(total);
- renderPosts();
-}
-
-function prices(){return read(PRICEKEY)}
-$("savePrice").onclick=()=>{
- const name=$("priceName").value.trim(),value=number($("priceValue").value);
- if(!name||value<=0){alert("商品名と有効な価格を入力してください。");return}
- const list=prices();
- list.push({name,value,url:$("priceUrl").value,date:Date.now()});
- write(PRICEKEY,list);renderPrices();
- $("priceValue").value="";
-};
-function renderPrices(){
- const box=$("priceList");box.replaceChildren();
- prices().slice().reverse().forEach(p=>{
-  const div=document.createElement("div");div.className="item";
-  div.textContent=p.name+"："+yen(p.value)+" ／ "+new Date(p.date).toLocaleDateString("ja-JP");
-  box.append(div);
- });
-}
-
-$("saveGoal").onclick=()=>{
- const value=number($("goal").value);
- if(value<=0){alert("目標金額を入力してください。");return}
- localStorage.setItem(GOALKEY,value);renderGoal();updateAccount();
-};
-function renderGoal(){
- const goal=number(localStorage.getItem(GOALKEY)||10000);
- $("goal").value=goal;
- const reward=current?.totals.reward||0;
- const remain=Math.max(0,goal-reward);
- const pct=reward/goal*100;
- $("goalResult").textContent=
- "目標："+yen(goal)+"\n現在："+yen(reward)+
- "\n残り："+yen(remain)+"\n達成率："+pct.toFixed(1)+"%";
-}
-
-$("exportButton").onclick=()=>{
- const data={history:read(KEY),posts:posts(),prices:prices(),goal:localStorage.getItem(GOALKEY)};
- const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");a.href=url;a.download="rakuten-room-backup.json";a.click();
- URL.revokeObjectURL(url);
- $("storageStatus").textContent="バックアップを作成しました。";
-};
-$("restoreFile").addEventListener("change",async e=>{
- const file=e.target.files[0];if(!file)return;
- try{
-  const data=JSON.parse(await file.text());
-  if(!confirm("現在の保存データにバックアップ内容を追加しますか？"))return;
-  if(Array.isArray(data.history)){
-   const merged=read(KEY);
-   data.history.forEach(x=>{
-    const i=merged.findIndex(y=>y.id===x.id);
-    if(i>=0)merged[i]=x;else merged.push(x);
-   });
-   write(KEY,merged);
-  }
-  if(Array.isArray(data.posts))write(POSTKEY,[...posts(),...data.posts.filter(x=>!posts().some(y=>y.id===x.id))]);
-  if(Array.isArray(data.prices))write(PRICEKEY,[...prices(),...data.prices]);
-  if(data.goal)localStorage.setItem(GOALKEY,data.goal);
-  updateAccount();renderPrices();renderPosts();renderGoal();
-  $("storageStatus").textContent="復元しました。";
- }catch(err){$("storageStatus").textContent="復元エラー："+err.message}
-});
 
 document.querySelectorAll(".tabs button").forEach(btn=>{
- btn.onclick=()=>{
-  document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  btn.classList.add("active");$(btn.dataset.page).classList.add("active");
- };
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+    btn.classList.add("active");
+    $(btn.dataset.page).classList.add("active");
+  });
 });
 
-$("postDate").value=new Date().toISOString().slice(0,10);
-updateAccount();renderPrices();renderPosts();renderGoal();
+$("account").addEventListener("change",()=>{
+  $("accountInfo").textContent=$("account").value==="family"
+    ?"あなたが紹介して発生した成果を管理します。"
+    :"その他の紹介成果を管理します。";
+});
+
+function parseCSV(text){
+  const rows=[];
+  let row=[],field="",quoted=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(c==='"'){
+      if(quoted&&text[i+1]==='"'){field+='"';i++;}
+      else quoted=!quoted;
+    }else if(c===","&&!quoted){
+      row.push(field);field="";
+    }else if((c==="\n"||c==="\r")&&!quoted){
+      if(c==="\r"&&text[i+1]==="\n")i++;
+      row.push(field);field="";
+      if(row.some(v=>v.trim()))rows.push(row);
+      row=[];
+    }else field+=c;
+  }
+  row.push(field);
+  if(row.some(v=>v.trim()))rows.push(row);
+  return rows;
+}
+
+function cleanNumber(v){
+  return Number(String(v||"").replace(/[¥￥,%円,\s]/g,""))||0;
+}
+
+$("csvFile").addEventListener("change",async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  $("fileName").textContent=file.name;
+  try{
+    let text=await file.text();
+    if(text.includes("�")){
+      const buffer=await file.arrayBuffer();
+      text=new TextDecoder("shift-jis").decode(buffer);
+    }
+    const rows=parseCSV(text);
+    if(rows.length<2)throw new Error("CSVのデータがありません。");
+    const headers=rows[0].map(v=>v.trim());
+    csvData=rows.slice(1).map(row=>{
+      const obj={};
+      headers.forEach((h,i)=>obj[h]=(row[i]||"").trim());
+      return obj;
+    });
+    analyzeCSV(headers);
+    $("status").textContent=`読み込み完了：${csvData.length}行`;
+  }catch(err){
+    $("status").textContent="読み込みエラー："+err.message;
+  }
+});
+
+function findField(obj,patterns){
+  const keys=Object.keys(obj);
+  for(const p of patterns){
+    const found=keys.find(k=>k.toLowerCase().includes(p.toLowerCase()));
+    if(found)return obj[found];
+  }
+  return "";
+}
+
+function analyzeCSV(headers){
+  const normalized=csvData.map(r=>({
+    shop:String(findField(r,["ショップ名","ショップ","shop"])||"不明"),
+    reward:cleanNumber(findField(r,["成果報酬","報酬","reward"])),
+    clicks:cleanNumber(findField(r,["クリック数","クリック","click"])),
+    orders:cleanNumber(findField(r,["売上件数","注文数","件数","sales_count"])),
+    sales:cleanNumber(findField(r,["売上金額","売上","sales_amount"])),
+    date:String(findField(r,["期間","年月","日付","date"])||"")
+  }));
+  const total=normalized.reduce((a,r)=>({
+    reward:a.reward+r.reward,
+    clicks:a.clicks+r.clicks,
+    orders:a.orders+r.orders,
+    sales:a.sales+r.sales
+  }),{reward:0,clicks:0,orders:0,sales:0});
+
+  shopData=Object.values(normalized.reduce((acc,r)=>{
+    if(!acc[r.shop])acc[r.shop]={shop:r.shop,reward:0,clicks:0,orders:0,sales:0};
+    acc[r.shop].reward+=r.reward;
+    acc[r.shop].clicks+=r.clicks;
+    acc[r.shop].orders+=r.orders;
+    acc[r.shop].sales+=r.sales;
+    return acc;
+  },{})).sort((a,b)=>b.reward-a.reward);
+
+  currentSummary=total;
+  $("sales").textContent=yen(total.sales);
+  $("reward").textContent=yen(total.reward);
+  $("clicks").textContent=num(total.clicks);
+  $("orders").textContent=num(total.orders);
+  $("rpc").textContent=total.clicks?yen(total.reward/total.clicks):"—";
+  $("cvr").textContent=total.clicks?(total.orders/total.clicks*100).toFixed(2)+"%":"—";
+  $("months").textContent=normalized.length;
+  const goal=Number($("goalReward").value)||10000;
+  $("achievement").textContent=(total.reward/goal*100).toFixed(1)+"%";
+
+  $("shopRows").innerHTML=shopData.map(s=>`
+    <tr>
+      <td>${escapeHTML(s.shop)}</td>
+      <td>${yen(s.reward)}</td>
+      <td>${num(s.clicks)}</td>
+      <td>${num(s.orders)}</td>
+      <td>${yen(s.sales)}</td>
+    </tr>`).join("")||"<tr><td colspan='5'>データなし</td></tr>";
+
+  drawChart(normalized);
+  $("comparison").textContent=
+    `今回の成果報酬：${yen(total.reward)}\n`+
+    `クリック数：${num(total.clicks)}\n`+
+    `売上件数：${num(total.orders)}\n`+
+    `ショップ数：${shopData.length}\n\n`+
+    "期間ごとの比較は、複数期間のCSVを読み込んで確認してください。";
+}
+ function drawChart(rows){
+  const canvas=$("chart");
+  const ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(!rows.length)return;
+  const max=Math.max(1,...rows.map(r=>r.reward));
+  const step=canvas.width/rows.length;
+  rows.forEach((r,i)=>{
+    const h=r.reward/max*(canvas.height-45);
+    ctx.fillStyle="#4b91f5";
+    ctx.fillRect(i*step+3,canvas.height-h-25,Math.max(3,step-6),h);
+  });
+}
+
+function renderPosts(){
+  $("postList").innerHTML=posts.slice().reverse().map((p,i)=>`
+    <div class="item">
+      <strong>${escapeHTML(p.name)}</strong>
+      <p class="muted">${escapeHTML(p.date)} / ${escapeHTML(p.genre)}</p>
+      ${p.url?`<a href="${escapeHTML(p.url)}" target="_blank" rel="noopener">商品ページ</a>`:""}
+      <p>${escapeHTML(p.caption)}</p>
+      <button data-post-delete="${posts.length-1-i}" class="danger">削除</button>
+    </div>`).join("")||"投稿記録はありません。";
+  $("postAnalysis").textContent=
+    `記録投稿数：${posts.length}件\n`+
+    "成果の個別紐付けは、実際の商品別データが取得できる場合に行えます。";
+}
+
+$("savePost").addEventListener("click",()=>{
+  const name=$("postName").value.trim();
+  if(!name){alert("商品名を入力してください。");return;}
+  posts.push({
+    date:$("postDate").value||new Date().toISOString().slice(0,10),
+    name,
+    url:$("postUrl").value.trim(),
+    genre:$("postGenre").value.trim(),
+    caption:$("postCaption").value.trim()
+  });
+  saveLocal();
+  renderPosts();
+  ["postName","postUrl","postGenre","postCaption"].forEach(id=>$(id).value="");
+});
+
+$("postList").addEventListener("click",e=>{
+  const index=e.target.dataset.postDelete;
+  if(index===undefined)return;
+  if(!confirm("この投稿記録を削除しますか？"))return;
+  posts.splice(Number(index),1);
+  saveLocal();
+  renderPosts();
+});
+
+function renderPrices(){
+  $("priceList").innerHTML=prices.slice().reverse().map(p=>`
+    <div class="item">
+      <strong>${escapeHTML(p.name)}</strong>
+      <p>${yen(p.price)} / ${escapeHTML(p.date)}</p>
+    </div>`).join("")||"価格記録はありません。";
+}
+
+$("savePrice").addEventListener("click",()=>{
+  const name=$("priceName").value.trim();
+  const price=Number($("priceValue").value);
+  if(!name||!price||price<0){alert("商品名と価格を入力してください。");return;}
+  prices.push({name,price,date:new Date().toLocaleDateString("ja-JP")});
+  saveLocal();
+  renderPrices();
+  $("priceName").value="";
+  $("priceValue").value="";
+});
+
+function renderProductHistory(){
+  const query=$("productSearch").value.trim().toLowerCase();
+  const category=$("productCategory").value;
+  const sort=$("productSort").value;
+  let list=dbProducts.filter(p=>{
+    const title=String(p.title||"").toLowerCase();
+    const keyword=String(p.keyword||"").toLowerCase();
+    const cat=String(p.category||"");
+    return (!query||title.includes(query)||keyword.includes(query))&&
+      (!category||cat===category);
+  });
+  list.sort((a,b)=>{
+    if(sort==="rating")return (Number(b.rating)||0)-(Number(a.rating)||0);
+    if(sort==="reviews")return (Number(b.reviews)||0)-(Number(a.reviews)||0);
+    if(sort==="priceLow")return (Number(a.price_yen)||Infinity)-(Number(b.price_yen)||Infinity);
+    if(sort==="priceHigh")return (Number(b.price_yen)||0)-(Number(a.price_yen)||0);
+    return String(b.recorded_at||"").localeCompare(String(a.recorded_at||""));
+  });
+  $("productResultCount").textContent=`${list.length}件表示 / 全${dbProducts.length}件`;
+  $("dbProductRows").innerHTML=list.map(p=>`
+    <tr>
+      <td>${escapeHTML(p.title||"商品名不明")}<br><small>${escapeHTML(p.keyword||"")}</small></td>
+      <td>${escapeHTML(p.category||"未分類")}</td>
+      <td>${p.price_yen?yen(p.price_yen):"—"}</td>
+      <td>${p.rating==null?"—":Number(p.rating).toFixed(2)}</td>
+      <td>${num(p.reviews)}</td>
+      <td>${escapeHTML(p.recorded_at||"—")}</td>
+    </tr>`).join("")||"<tr><td colspan='6'>該当する商品はありません。</td></tr>";
+}
+
+function updateProductMetrics(summary){
+  $("dbProductCount").textContent=num(summary.count);
+  $("dbAverageRating").textContent=summary.averageRating==null?"—":Number(summary.averageRating).toFixed(2);
+  $("dbTotalReviews").textContent=num(summary.totalReviews);
+  $("dbAveragePrice").textContent=summary.averagePrice==null?"—":yen(summary.averagePrice);
+}
+
+async function dashboardRequest(path){
+  if(!dashboardToken)throw new Error("先にログインしてください。");
+  const response=await fetch(API+path,{
+    headers:{Authorization:"Bearer "+dashboardToken}
+  });
+  const data=await response.json();
+  if(!response.ok||data.success===false){
+    throw new Error(data.error||data.message||"データ取得に失敗しました。");
+  }
+  return data;
+}
+
+async function loadDashboardProducts(){
+  $("dashboardStatus").textContent="商品履歴を読み込み中...";
+  try{
+    const [history,summary]=await Promise.all([
+      dashboardRequest("/api/dashboard/history"),
+      dashboardRequest("/api/dashboard/summary")
+    ]);
+    dbProducts=Array.isArray(history.products)?history.products:[];
+    const categories=[...new Set(dbProducts.map(p=>p.category).filter(Boolean))].sort();
+    $("productCategory").innerHTML=
+      '<option value="">すべてのジャンル</option>'+
+      categories.map(c=>`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
+    updateProductMetrics(summary);
+    renderProductHistory();
+    $("dashboardStatus").textContent=`読み込み成功：${dbProducts.length}件`;
+  }catch(err){
+    $("dashboardStatus").textContent="読み込みエラー："+err.message;
+  }
+}
+
+$("dashboardLogin").addEventListener("click",async()=>{
+  const password=$("dashboardPassword").value;
+  if(!password){alert("ログイン用パスワードを入力してください。");return;}
+  $("dashboardLogin").disabled=true;
+  $("dashboardStatus").textContent="ログイン確認中...";
+  try{
+    const response=await fetch(API+"/api/dashboard/login",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({password})
+    });
+    const data=await response.json();
+    if(!response.ok||!data.token)throw new Error(data.error||"ログインできませんでした。");
+    dashboardToken=data.token;
+    $("dashboardPassword").value="";
+    await loadDashboardProducts();
+  }catch(err){
+    dashboardToken=null;
+    $("dashboardStatus").textContent="ログインエラー："+err.message;
+  }finally{
+    $("dashboardLogin").disabled=false;
+  }
+});
+
+["productSearch","productCategory","productSort"].forEach(id=>{
+  $(id).addEventListener(id==="productSearch"?"input":"change",renderProductHistory);
+});
+
+async function callAI(action,payload={}){
+  const response=await fetch(API+"/api/ai",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      action,
+      payload:{
+        ...payload,
+        affiliateSummary:currentSummary,
+        shopData,
+        productHistory:dbProducts.slice(0,100)
+      }
+    })
+  });
+  const data=await response.json();
+  if(!response.ok||data.success===false){
+    throw new Error(data.error||data.message||"AI処理に失敗しました。");
+  }
+  return data.text||data.result||data.output||JSON.stringify(data,null,2);
+}
+
+const aiMap={
+  research:{result:"researchResult",get:()=>({
+    genre:$("researchGenre").value,
+    condition:$("researchCondition").value
+  })},
+  compare:{result:"compareResult",get:()=>({
+    products:$("compareProducts").value
+  })},
+  strategy:{result:"strategyResult",get:()=>({})},
+  genre:{result:"genreResult",get:()=>({
+    condition:$("genreCondition").value
+  })},
+  caption:{result:"captionResult",get:()=>({
+    productName:$("captionName").value,
+    facts:$("captionFacts").value,
+    url:$("captionUrl").value
+  })},
+  weekly:{result:"weeklyResult",get:()=>({})},
+  keywords:{result:"keywordResult",get:()=>({
+    keyword:$("keywordInput").value
+  })},
+  forecast:{result:"forecastResult",get:()=>({
+    goal:Number($("goalReward").value)||10000
+  })}
+};
+
+document.querySelectorAll("[data-ai]").forEach(btn=>{
+  btn.addEventListener("click",async()=>{
+    const action=btn.dataset.ai;
+    const config=aiMap[action];
+    if(!config)return;
+    const output=$(config.result);
+    output.textContent="AIが分析しています...";
+    btn.disabled=true;
+    try{
+      output.textContent=await callAI(action,config.get());
+    }catch(err){
+      output.textContent="エラー："+err.message;
+    }finally{
+      btn.disabled=false;
+    }
+  });
+});
+
+$("calculateGoal").addEventListener("click",()=>{
+  const goal=Number($("goalReward").value)||0;
+  const current=Number($("currentReward").value)||0;
+  const clicks=Number($("goalClicks").value)||0;
+  const cvr=(Number($("goalCVR").value)||0)/100;
+  const remaining=Math.max(0,goal-current);
+  const rate=clicks*cvr;
+  $("goalResult").textContent=
+    `目標報酬：${yen(goal)}\n`+
+    `現在の報酬：${yen(current)}\n`+
+    `残り必要報酬：${yen(remaining)}\n`+
+    `入力したクリック数からの購入見込み：約${rate.toFixed(1)}件\n\n`+
+    "購入率は仮定値です。実際の成果を保証するものではありません。";
+});
+
+$("exportData").addEventListener("click",()=>{
+  const data={posts,prices,exportedAt:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="room-dashboard-backup.json";a.click();
+  URL.revokeObjectURL(url);
+});
+
+$("importData").addEventListener("change",async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(!Array.isArray(data.posts)||!Array.isArray(data.prices)){
+      throw new Error("バックアップ形式が違います。");
+    }
+    posts=data.posts;
+    prices=data.prices;
+    saveLocal();
+    renderPosts();
+    renderPrices();
+    alert("復元しました。");
+  }catch(err){
+    alert("復元できません："+err.message);
+  }
+  e.target.value="";
+});
+
+$("clearData").addEventListener("click",()=>{
+  if(!confirm("このブラウザに保存された投稿記録と価格記録を削除しますか？"))return;
+  posts=[];prices=[];
+  saveLocal();
+  renderPosts();renderPrices();
+  alert("ローカルデータを削除しました。");
+});
+
+renderPosts();
+renderPrices();
 </script>
 </body>
 </html>
