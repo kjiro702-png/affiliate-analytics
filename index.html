@@ -343,26 +343,48 @@ function cleanNumber(v){
   return Number(String(v||"").replace(/[¥￥,%円,\s]/g,""))||0;
 }
 
+
 $("csvFile").addEventListener("change",async e=>{
   const file=e.target.files[0];
   if(!file)return;
   $("fileName").textContent=file.name;
+
   try{
     let text=await file.text();
     if(text.includes("�")){
       const buffer=await file.arrayBuffer();
       text=new TextDecoder("shift-jis").decode(buffer);
     }
+
     const rows=parseCSV(text);
-    if(rows.length<2)throw new Error("CSVのデータがありません。");
-    const headers=rows[0].map(v=>v.trim());
-    csvData=rows.slice(1).map(row=>{
-      const obj={};
-      headers.forEach((h,i)=>obj[h]=(row[i]||"").trim());
-      return obj;
-    });
+    if(rows.length<3)throw new Error("CSVのデータがありません。");
+
+    // 期間情報などを除き、日本語の見出し行を探す
+    const headerIndex=rows.findIndex(row=>
+      row.some(v=>v.trim()==="ショップ名") &&
+      row.some(v=>v.trim()==="成果報酬")
+    );
+
+    if(headerIndex<0){
+      throw new Error("ショップ名・成果報酬の見出しが見つかりません。");
+    }
+
+    const headers=rows[headerIndex].map(v=>v.trim());
+
+    csvData=rows.slice(headerIndex+1)
+      .filter(row=>row.some(v=>v.trim()))
+      .filter(row=>!row.some(v=>v.trim()==="shop_name"))
+      .map(row=>{
+        const obj={};
+        headers.forEach((h,i)=>obj[h]=(row[i]||"").trim());
+        return obj;
+      });
+
+    if(!csvData.length)throw new Error("ショップデータがありません。");
+
     analyzeCSV(headers);
     $("status").textContent=`読み込み完了：${csvData.length}行`;
+
   }catch(err){
     $("status").textContent="読み込みエラー："+err.message;
   }
@@ -379,13 +401,14 @@ function findField(obj,patterns){
 
 function analyzeCSV(headers){
   const normalized=csvData.map(r=>({
-    shop:String(findField(r,["ショップ名","ショップ","shop"])||"不明"),
-    reward:cleanNumber(findField(r,["成果報酬","報酬","reward"])),
-    clicks:cleanNumber(findField(r,["クリック数","クリック","click"])),
-    orders:cleanNumber(findField(r,["売上件数","注文数","件数","sales_count"])),
-    sales:cleanNumber(findField(r,["売上金額","売上","sales_amount"])),
-    date:String(findField(r,["期間","年月","日付","date"])||"")
+    shop:String(findField(r,["ショップ名","ショップ","shop_name"])||"不明"),
+    reward:cleanNumber(findField(r,["成果報酬","報酬","rewards"])),
+    clicks:cleanNumber(findField(r,["クリック数","クリック","clicks"])),
+    orders:cleanNumber(findField(r,["売上件数","注文数","件数","sales"])),
+    sales:cleanNumber(findField(r,["売上金額","売上","amount"])),
+    date:""
   }));
+
   const total=normalized.reduce((a,r)=>({
     reward:a.reward+r.reward,
     clicks:a.clicks+r.clicks,
@@ -403,6 +426,7 @@ function analyzeCSV(headers){
   },{})).sort((a,b)=>b.reward-a.reward);
 
   currentSummary=total;
+
   $("sales").textContent=yen(total.sales);
   $("reward").textContent=yen(total.reward);
   $("clicks").textContent=num(total.clicks);
@@ -410,6 +434,7 @@ function analyzeCSV(headers){
   $("rpc").textContent=total.clicks?yen(total.reward/total.clicks):"—";
   $("cvr").textContent=total.clicks?(total.orders/total.clicks*100).toFixed(2)+"%":"—";
   $("months").textContent=normalized.length;
+
   const goal=Number($("goalReward").value)||10000;
   $("achievement").textContent=(total.reward/goal*100).toFixed(1)+"%";
 
@@ -423,6 +448,7 @@ function analyzeCSV(headers){
     </tr>`).join("")||"<tr><td colspan='5'>データなし</td></tr>";
 
   drawChart(normalized);
+
   $("comparison").textContent=
     `今回の成果報酬：${yen(total.reward)}\n`+
     `クリック数：${num(total.clicks)}\n`+
@@ -430,6 +456,7 @@ function analyzeCSV(headers){
     `ショップ数：${shopData.length}\n\n`+
     "期間ごとの比較は、複数期間のCSVを読み込んで確認してください。";
 }
+
  function drawChart(rows){
   const canvas=$("chart");
   const ctx=canvas.getContext("2d");
