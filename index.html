@@ -616,7 +616,7 @@ async function callAI(action,payload={}){
   if(!response.ok||data.success===false){
     throw new Error(data.error||data.message||"AI処理に失敗しました。");
   }
-  return data.text||data.result||data.output||JSON.stringify(data,null,2);
+return data.text||data.analysis||data.result||data.output||JSON.stringify(data,null,2);
 }
 
 const aiMap={
